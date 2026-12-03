@@ -1,0 +1,271 @@
+'''
+In [215]: a = [10, 20, 30]
+
+In [216]: b = a
+
+In [217]: a is b                 # Both refer to same list
+Out[217]: True
+
+In [218]: b.append(40)
+
+In [219]: a
+Out[219]: [10, 20, 30, 40]       # Original also changes
+
+
+In [220]: a = [10, 20, 30]
+
+In [221]: b = a.copy()           # Shallow copy
+
+In [222]: a is b
+Out[222]: False
+
+In [223]: b.append(40)
+
+In [224]: a
+Out[224]: [10, 20, 30]
+
+In [225]: b
+Out[225]: [10, 20, 30, 40]
+
+
+In [226]: a = [[10, 20], [30, 40]]
+
+In [227]: b = a.copy()
+
+In [228]: a is b
+Out[228]: False
+
+In [229]: a[0] is b[0]           # Inner list is shared
+Out[229]: True
+
+In [230]: b[0].append(99)
+
+In [231]: a
+Out[231]: [[10, 20, 99], [30, 40]]
+
+
+In [232]: import copy
+
+In [233]: a = [[10, 20], [30, 40]]
+
+In [234]: b = copy.deepcopy(a)
+
+In [235]: a[0] is b[0]           # Inner lists are independent
+Out[235]: False
+
+In [236]: b[0].append(99)
+
+In [237]: a
+Out[237]: [[10, 20], [30, 40]]
+
+In [238]: b
+Out[238]: [[10, 20, 99], [30, 40]]
+
+
+In [239]: a = [10, 20]
+
+In [240]: a.append([30, 40])     # Adds one object
+
+In [241]: a
+Out[241]: [10, 20, [30, 40]]
+
+In [242]: b = [10, 20]
+
+In [243]: b.extend([30, 40])     # Adds elements individually
+
+In [244]: b
+Out[244]: [10, 20, 30, 40]
+
+
+In [245]: a = [10, 20]
+
+In [246]: b = [30, 40]
+
+In [247]: c = a + b              # Creates a new list
+
+In [248]: a is c
+Out[248]: False
+
+In [249]: a
+Out[249]: [10, 20]
+
+In [250]: c
+Out[250]: [10, 20, 30, 40]
+
+
+In [251]: a = [10, 20]
+
+In [252]: b = a
+
+In [253]: a += [30, 40]          # In-place addition
+
+In [254]: a is b
+Out[254]: True
+
+In [255]: b
+Out[255]: [10, 20, 30, 40]
+
+
+In [256]: a = [10, 20]
+
+In [257]: a * 3                 # Repeats elements
+Out[257]: [10, 20, 10, 20, 10, 20]
+
+In [258]: a = [[10, 20]] * 3
+
+In [259]: a[0] is a[1]          # Same nested-list reference
+Out[259]: True
+
+In [260]: a[0].append(99)
+
+In [261]: a
+Out[261]: [[10, 20, 99], [10, 20, 99], [10, 20, 99]]
+
+
+In [262]: a = [10, 20]
+
+In [263]: b = [30, 40]
+
+In [264]: a.__add__(b)          # Returns a new list
+Out[264]: [10, 20, 30, 40]
+
+In [265]: a
+Out[265]: [10, 20]
+
+In [266]: a.__iadd__(b)         # Modifies original list
+Out[266]: [10, 20, 30, 40]
+
+In [267]: a
+Out[267]: [10, 20, 30, 40]
+
+
+In [268]: a = [10, 20, 30]
+
+In [269]: hash(a)
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+
+TypeError: unhashable type: 'list'
+
+In [270]: hash((10, 20, 30))    # Tuple is hashable
+Out[270]: <integer hash value>
+
+
+In [271]: a = [10, 20, 30]
+
+In [272]: b = [10, 20, 30]
+
+In [273]: a == b                # Checks values
+Out[273]: True
+
+In [274]: a is b                # Checks identity
+Out[274]: False
+
+In [275]: c = a
+
+In [276]: a is c
+Out[276]: True
+
+
+In [277]: [10, 20] < [10, 30]  # First unequal element decides
+Out[277]: True
+
+In [278]: [10, 20] > [10, 15]
+Out[278]: True
+
+In [279]: [10, 20] == [10, 20]
+Out[279]: True
+
+In [280]: [10, 20] < [10, 20, 30]  # Shorter matching prefix
+Out[280]: True
+
+
+In [281]: a = [10, 20, 30, 40]
+
+In [282]: reversed(a)
+Out[282]: <list_reverseiterator at ...>
+
+In [283]: list(reversed(a))     # Returns reversed elements
+Out[283]: [40, 30, 20, 10]
+
+In [284]: a
+Out[284]: [10, 20, 30, 40]      # Original unchanged
+
+In [285]: a.reverse()           # Reverses original list
+
+In [286]: a
+Out[286]: [40, 30, 20, 10]
+
+
+In [287]: a = [10, 20, 30, 40, 50]
+
+In [288]: a.__getitem__(slice(1, 4))
+Out[288]: [20, 30, 40]
+
+In [289]: a.__getitem__(slice(None, None, -1))
+Out[289]: [50, 40, 30, 20, 10]
+
+In [290]: a.__getitem__(slice(0, 5, 2))
+Out[290]: [10, 30, 50]
+
+
+In [291]: a = [10, 20, 30, 40, 50]
+
+In [292]: len(a)
+Out[292]: 5                  # Number of elements
+
+In [293]: a.__sizeof__()
+Out[293]: <implementation-dependent size>
+
+In [294]: import sys
+
+In [295]: sys.getsizeof(a)
+Out[295]: <implementation-dependent size>
+
+
+In [296]: numbers = []
+
+In [297]: for i in range(10):
+     ...:     numbers.append(i)
+     ...:     print(len(numbers), numbers.__sizeof__())
+     ...:
+1 72
+2 72
+3 72
+4 72
+5 104
+6 104
+7 104
+8 104
+9 168
+10 168
+
+
+In [298]: class Employee:
+     ...:     def __init__(self, name):
+     ...:         self.name = name
+     ...:
+     ...:     def __getattribute__(self, attr):
+     ...:         print("Accessing:", attr)
+     ...:         return object.__getattribute__(self, attr)
+     ...:
+
+In [299]: emp = Employee("Rahul")
+
+In [300]: emp.name
+Accessing: name
+Out[300]: 'Rahul'
+
+
+In [301]: list[int]
+Out[301]: list[int]
+
+In [302]: list[str]
+Out[302]: list[str]
+
+In [303]: numbers: list[int] = [10, 20, 30]
+
+In [304]: numbers.append("Python")  # Type hints do not enforce runtime types
+
+In [305]: numbers
+Out[305]: [10, 20, 30, 'Python'] '''

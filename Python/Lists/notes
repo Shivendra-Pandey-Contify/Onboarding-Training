@@ -1,0 +1,116 @@
+1. Internal memory structure of a Python list
+1. Python lists are dynamic arrays of object references, not arrays that store actual values directly.
+2. In CPython, the internal PyListObject structure contains three important fields:
+   - ob_size: Number of elements currently present.
+   - ob_item: Pointer to the array holding references to Python objects.
+   - allocated: Total capacity of the allocated reference array.
+3. Length and capacity are different.
+   - Length = elements currently stored.
+   - Capacity = slots allocated in memory.
+   - A list can have unused allocated slots to accommodate future insertions.
+4. Each list element is a reference to a Python object. For example:
+   a = [10, 20, 30]
+   
+   
+   
+   The list stores references to integer objects, rather than storing the integer values inline in its element array.
+5. Lists use over-allocation to reduce the frequency of memory reallocations when elements are appended.
+6. When capacity is exhausted, CPython may allocate a larger reference array and move/copy the references into it. This is why an individual append can occasionally take O(n) time.
+7. sys.getsizeof(list_obj) reports the shallow size of the list, including its allocated reference storage, but not the sizes of the objects referenced by the list.
+8. len(list_obj) reports the number of elements, not allocated capacity.
+2. Attribute access and object internals
+9. __getattribute__ is the fundamental mechanism invoked for normal attribute access. It is called before fallback handling through __getattr__.
+10. Overriding __getattribute__ incorrectly can cause infinite recursion. Use object.__getattribute__(self, name) when you need the default lookup behaviour inside an override.
+11. __setattr__ controls attribute assignment. Overriding it can change how object attributes are stored or validated.
+12. __delattr__ controls attribute deletion. It can enforce restrictions on which attributes may be deleted.
+13. __class__ exposes an object's class. type(obj) is the standard way to inspect the object's type.
+14. __class_getitem__ supports generic type subscription, such as list[int]. This is important for Python's typing system, but does not enforce element types at runtime.
+15. __getstate__ is related to serialization and pickling. It provides an object's state for serialization; understand that serialization state and the object's actual in-memory layout are different concepts.
+3. Mutability, copying and object references
+16. Assignment does not create a copy.
+a = [1, 2, 3]b = a
+
+
+
+Both variables reference the same list object.
+17. copy() creates a shallow copy: a new outer list is created, but references to nested objects are shared.
+18. Shallow copy vs deep copy:
+- Shallow copy duplicates the outer container.
+- Deep copy recursively copies nested objects where supported.
+- Deep copy is available through copy.deepcopy().
+19. This distinction matters when modifying nested lists, dictionaries, or other mutable objects.
+20. clear() modifies the existing list rather than creating a replacement list.
+21. reverse() modifies the original list in place and returns None.
+22. copy(), clear(), and reverse() have different object-identity and mutation behaviour. Be able to explain whether an operation creates a new object or modifies an existing one.
+4. Hashing and Python dictionary internals
+23. Lists are unhashable because they are mutable. Their contents can change after creation, which would make a stable hash-based lookup unsafe.
+24. Lists cannot be used as dictionary keys or set elements.
+25. Tuples can be hashable if all their elements are hashable. A tuple containing a list is also unhashable.
+26. Hashability is essential for understanding how Python dictionaries and sets work.
+27. A hash value helps determine where a key is stored in a hash-based collection. Equality is also important for resolving key matches.
+28. Do not confuse __hash__ with id():
+- id() identifies an object during its lifetime.
+- hash() provides a hash value used by hash-based collections.
+5. Comparison internals
+29. Lists support lexicographical comparison.
+30. Elements are compared from left to right. Comparison stops when the first unequal pair is found.
+31. If all compared elements are equal, the shorter list is considered smaller.
+[1, 2] < [1, 3]  # True[1] < [1, 2]     # True
+
+
+
+32. List equality is based on element-by-element equality, not object identity.
+a = [1, 2]b = [1, 2]print(a == b)  # Trueprint(a is b)  # False
+
+
+
+33. Equality comparison can invoke the elements' own __eq__ implementations. Therefore, comparing lists is not necessarily a simple integer comparison.
+34. Comparison operations have O(n) worst-case complexity when all elements need to be checked.
+6. Serialization and representation
+35. __str__ provides a human-readable string representation; __repr__ provides a representation intended primarily for debugging and inspection.
+36. __format__ controls how an object responds to formatted string operations.
+37. __getstate__ is relevant when an object is serialized. Understand that not every object attribute or resource is automatically suitable for serialization.
+38. Serialization converts object state into a representation that can be stored or transferred. It does not mean the original object's memory layout is copied directly.
+7. List method complexity and performance
+Operation	Complexity	Internal reason
+len()	O(1)	Current size is maintained
+Index access	O(1)	Direct array indexing
+append()	Amortized O(1)	Extra capacity reduces resizing
+extend(k items)	O(k)	Adds k references
+insert(0, x)	O(n)	Existing references shift right
+pop()	O(1)	Removes final element
+pop(0)	O(n)	Remaining references shift left
+remove(x)	O(n)	Searches and shifts elements
+count(x)	O(n)	Scans elements
+index(x)	O(n)	Searches for first match
+copy()	O(n)	Copies references
+reverse()	O(n)	Reorders references
+clear()	O(n)	Removes references to elements
+
+8. Important CPython implementation details
+39. Python is a language specification; CPython is its most widely used implementation. Internal structures such as PyListObject are CPython implementation details, not universal Python guarantees.
+40. List capacity growth strategy is an implementation detail and can change between Python versions.
+41. CPython's list resizing logic is implemented in Objects/listobject.c.
+42. The most useful implementation functions to inspect are:
+- list_resize
+- list_append
+- list_extend
+- list_insert
+- list_pop_impl
+- list_remove
+43. When debugging memory or performance issues, distinguish between:
+- Python object size.
+- Container size.
+- Referenced object size.
+- Allocated capacity.
+Priority	Concept	What you should be able to explain
+1	Dynamic array	How Python lists store references and manage capacity
+2	Over-allocation	Why append is amortized O(1), not always O(1)
+3	Memory structure	ob_size, ob_item, allocated
+4	Reference semantics	Assignment, aliasing, shallow copy and deep copy
+5	Mutability	Why lists are unhashable
+6	Hashing	How hashability relates to dictionary keys and sets
+7	Attribute lookup	__getattribute__, __setattr__, recursion risk
+8	Comparison	Lexicographical comparison and equality vs identity
+9	Performance	Why inserting or deleting at the beginning is O(n)
+10	Serialization	Purpose of __getstate__ and object state
