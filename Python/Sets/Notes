@@ -1,0 +1,107 @@
+1. Internal memory representation
+1. Python's built-in set is implemented using a hash table, not a dynamic array like a list.
+2. CPython uses open addressing for collision resolution. Elements are stored directly in the hash table rather than in separate linked lists for each bucket.
+3. A set's internal table contains slots that can represent:
+   - Active entries containing object references.
+   - Empty slots.
+   - Dummy slots representing deleted entries.
+4. A set stores references to Python objects, not independent copies of the objects themselves.
+5. Sets do not maintain insertion order. Their iteration order depends on the internal hash-table arrangement and can change as the table changes.
+6. Sets do not support indexing or slicing because they are not sequence types.
+2. Hashing and element lookup
+7. Python uses the built-in hash() function to calculate an object's hash value.
+8. The hash value helps determine the initial candidate position in the hash table.
+9. Hashing allows Python to locate elements without performing a sequential scan, which makes membership checking average O(1).
+10. The actual CPython implementation uses a probing algorithm involving the hash value and a perturbation mechanism to find candidate slots.
+11. Hash values are not guaranteed to be unique. Different objects can produce the same hash value.
+12. Hash collision: When two different objects produce the same hash value, Python uses probing and equality comparisons to identify the correct element.
+13. Same hash does not mean objects are equal.
+14. Equal objects must have equal hash values.
+15. If two objects have the same hash but are not equal, both can exist in the same set.
+16. Membership checking involves hash calculation, locating candidate slots, and equality comparison when necessary.
+3. Hashability — extremely important
+17. Set elements must be hashable.
+18. An object is hashable when it has a hash value that remains consistent during its lifetime and equality comparisons are consistent with hashing.
+19. Mutable built-in objects such as lists, dictionaries and sets are unhashable.
+20. Immutable objects are not automatically hashable. Hashability depends on the object's implementation.
+21. A tuple is hashable only if all its elements are hashable.
+22. A mutable set is itself unhashable and therefore cannot be stored inside another set or used as a dictionary key.
+23. frozenset is immutable and hashable, provided its elements are hashable. It can be used as a dictionary key or as an element of another set.
+24. Modifying an object's hash-relevant state after inserting it into a set can break membership and lookup expectations. This is why custom hashable objects must be designed carefully.
+4. Collision resolution and deletion
+25. CPython uses open addressing rather than separate chaining to handle hash collisions.
+26. Open addressing means Python searches for alternative positions within the same hash table when the initial candidate slot cannot be used.
+27. CPython's probing algorithm uses a perturbation mechanism to explore additional candidate positions.
+28. When deleting an element, CPython does not simply mark its slot as completely empty.
+29. It uses a special internal marker called a dummy entry.
+30. Dummy entries preserve the probing chain so that subsequent lookups do not incorrectly stop before reaching an element that was placed after a collision.
+31. A dummy slot can eventually be reused during insertion.
+5. Resizing and memory management
+32. A set periodically resizes its internal hash table as its contents grow.
+33. Resizing helps maintain efficient lookup and insertion by preventing excessive table occupancy.
+34. During resizing, CPython allocates a larger table and reinserts active entries according to the new table arrangement.
+35. CPython maintains two important internal counters:
+Internal field	Meaning
+used	Number of active entries
+fill	Number of active entries plus dummy entries
+
+36. used and fill differ because deleted entries can remain as dummy slots.
+37. Set insertion is average O(1), but an insertion that triggers resizing can take O(n).
+38. sys.getsizeof() reports the direct memory size attributed to the set object, including its allocated table, but does not recursively include the memory occupied by its elements.
+6. Time complexity — important for performance discussions
+Operation	Average complexity	Worst case
+Membership (in)	O(1)	O(n)
+Add	O(1)	O(n)
+Remove	O(1)	O(n)
+Discard	O(1)	O(n)
+Pop	O(1)	O(n)
+Length	O(1)	O(1)
+Copy	O(n)	O(n)
+
+39. Set membership is generally faster than list membership for large collections because sets use hashing rather than sequential searching.
+40. Average O(1) does not mean guaranteed O(1). Poor hash distribution and collisions can degrade performance.
+41. Set operations such as union, intersection and difference have complexity dependent on the sizes and types of their input collections.
+7. Equality and uniqueness — tricky Python behaviour
+42. Set uniqueness is determined by hashing and equality, not by object identity alone.
+43. Python considers 1, 1.0 and True equal.
+44. These values also have equal hash values, so they are treated as the same set element.
+s = {1, 1.0, True}len(s)  # 1
+
+
+
+45. Custom classes that override __eq__() should implement a compatible __hash__() if their objects need to be stored in sets.
+46. If a class overrides __eq__() without providing a compatible hash implementation, Python generally makes its instances unhashable by setting __hash__ to None.
+8. CPython-specific internal details
+These are particularly valuable when a manager asks how you know what happens internally.
+Internal detail	What to remember
+Implementation	Objects/setobject.c
+Data structure	Hash table
+Collision strategy	Open addressing
+Lookup	Hash-based probing
+Collision verification	Equality comparison
+Deleted slots	Dummy entries
+Active element count	used
+Occupied + dummy count	fill
+Resizing	Allocate larger table and reinsert active entries
+Immutable counterpart	frozenset
+
+Official source: CPython setobject.c — actual C implementation.
+
+9. Top 15 questions your manager may ask
+These are the questions I would prioritize for revision.
+No.	Manager's question	Core answer
+1	How is a set implemented internally?	Hash table
+2	Why is set lookup O(1) on average?	Hash-based lookup
+3	What is a hash collision?	Different objects having the same hash
+4	How does Python resolve collisions?	Open addressing and probing
+5	Does the same hash guarantee equality?	No
+6	What guarantees set uniqueness?	Hashing and equality
+7	Why can't lists be stored in sets?	Lists are unhashable
+8	Can tuples be unhashable?	Yes, if they contain unhashable elements
+9	What is a dummy entry?	Marker for a deleted slot
+10	Why doesn't deletion simply create an empty slot?	It could break the lookup probe chain
+11	What is the difference between used and fill?	Active entries vs active + dummy entries
+12	When does resizing happen?	When table occupancy reaches implementation thresholds
+13	Why is set membership not always O(1)?	Worst-case collisions
+14	Why is frozenset hashable?	It is immutable and has hashable elements
+15	What happens if an object's hash changes after insertion?	Membership and lookup can become unreliable

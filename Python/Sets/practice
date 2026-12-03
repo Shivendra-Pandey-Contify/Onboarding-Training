@@ -1,0 +1,407 @@
+'''
+Out[207]: 10
+
+In [208]: next(iterator)
+Out[208]: 30
+
+In [209]: num.append(200)
+
+In [210]: num.__contains__(200)
+Out[210]: True
+
+In [211]: a = []
+     ...: b = [10]
+     ...: c = [10, 20, 30, 40, 50]
+     ...: 
+     ...: print(a.__sizeof__())
+     ...: print(b.__sizeof__())
+     ...: print(c.__sizeof__())
+40
+48
+88
+
+In [212]: numbers = []
+     ...: 
+     ...: for i in range(10):
+     ...:     numbers.append(i)
+     ...:     print(
+     ...:         len(numbers),
+     ...:         numbers.__sizeof__()
+     ...:     )
+     ...: 
+1 72
+2 72
+3 72
+4 72
+5 104
+6 104
+7 104
+8 104
+9 168
+10 168
+
+In [213]: num.__doc__
+Out[213]: 'Built-in mutable sequence.\n\nIf no argument is given, the constructor creates a new empty list.\nThe argument must be an iterable if specified.'
+
+In [214]: clear
+
+
+In [215]: s={a,b}
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[215], line 1
+----> 1 s={a,b}
+
+TypeError: unhashable type: 'list'
+
+In [216]: s= {1,3,1,3}
+
+In [217]: dir(s)
+Out[217]: 
+['__and__',
+ '__class__',
+ '__class_getitem__',
+ '__contains__',
+ '__delattr__',
+ '__dir__',
+ '__doc__',
+ '__eq__',
+ '__format__',
+ '__ge__',
+ '__getattribute__',
+ '__getstate__',
+ '__gt__',
+ '__hash__',
+ '__iand__',
+ '__init__',
+ '__init_subclass__',
+ '__ior__',
+ '__isub__',
+ '__iter__',
+ '__ixor__',
+ '__le__',
+ '__len__',
+ '__lt__',
+ '__ne__',
+ '__new__',
+ '__or__',
+ '__rand__',
+ '__reduce__',
+ '__reduce_ex__',
+ '__repr__',
+ '__ror__',
+ '__rsub__',
+ '__rxor__',
+ '__setattr__',
+ '__sizeof__',
+ '__str__',
+ '__sub__',
+ '__subclasshook__',
+ '__xor__',
+ 'add',
+ 'clear',
+ 'copy',
+ 'difference',
+ 'difference_update',
+ 'discard',
+ 'intersection',
+ 'intersection_update',
+ 'isdisjoint',
+ 'issubset',
+ 'issuperset',
+ 'pop',
+ 'remove',
+ 'symmetric_difference',
+ 'symmetric_difference_update',
+ 'union',
+ 'update']
+
+In [218]: s.__class__
+Out[218]: set
+
+In [219]: type(set)
+Out[219]: type
+
+In [220]: hash(10)
+Out[220]: 10
+
+In [221]: hash("python")
+Out[221]: 8023274930598001079
+
+In [222]: hash((12,13))
+Out[222]: -14623743748086132
+
+In [223]: hash([10,12])
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[223], line 1
+----> 1 hash([10,12])
+
+TypeError: unhashable type: 'list'
+
+In [224]: hash({45,45})
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[224], line 1
+----> 1 hash({45,45})
+
+TypeError: unhashable type: 'set'
+
+In [225]: hash({"a":1})
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[225], line 1
+----> 1 hash({"a":1})
+
+TypeError: unhashable type: 'dict'
+
+In [226]: hash((2,13))
+Out[226]: 639466480639293646
+
+In [227]: hash((2,13,[10,15]))
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[227], line 1
+----> 1 hash((2,13,[10,15]))
+
+TypeError: unhashable type: 'list'
+
+In [228]: s={1,1.0,True}
+
+In [229]: s
+Out[229]: {1}
+
+In [230]: len(s)
+Out[230]: 1
+
+In [231]: 1==1.0==True
+Out[231]: True
+
+In [232]: hash(1)
+Out[232]: 1
+
+In [233]: hash(1.0)
+Out[233]: 1
+
+In [234]: hash(true)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[234], line 1
+----> 1 hash(true)
+
+NameError: name 'true' is not defined
+
+In [235]: hash(True)
+Out[235]: 1
+
+In [236]: set("Hello")
+Out[236]: {'H', 'e', 'l', 'o'}
+
+In [237]: type({})
+Out[237]: dict
+
+In [238]: type(set())
+Out[238]: set
+
+In [239]: s={10,20,30}
+
+In [240]: s.add(30)
+
+In [241]: s
+Out[241]: {10, 20, 30}
+
+In [242]: s.update([40,30,50,60,40])
+
+In [243]: s
+Out[243]: {10, 20, 30, 40, 50, 60}
+
+In [244]: s.remove(20)
+
+In [245]: s
+Out[245]: {10, 30, 40, 50, 60}
+
+In [246]: s.remove(70)
+---------------------------------------------------------------------------
+KeyError                                  Traceback (most recent call last)
+Cell In[246], line 1
+----> 1 s.remove(70)
+
+KeyError: 70
+
+In [247]: s.discard(30)
+
+In [248]: s
+Out[248]: {10, 40, 50, 60}
+
+In [249]: s.discard(100)
+
+In [250]: s.add(30)
+
+In [251]: s.pop()
+Out[251]: 40
+
+In [252]: s.pop()
+Out[252]: 10
+
+In [253]: s
+Out[253]: {30, 50, 60}
+
+In [254]: st=s.copy()
+
+In [255]: st
+Out[255]: {30, 50, 60}
+
+In [256]: st.clear()
+
+In [257]: st
+Out[257]: set()
+
+In [258]: a={1,2,3,4}
+
+In [259]: b={3,4,5,6}
+
+In [260]: a | b
+Out[260]: {1, 2, 3, 4, 5, 6}
+
+In [261]: a.union(b)
+Out[261]: {1, 2, 3, 4, 5, 6}
+
+In [262]: a&b
+Out[262]: {3, 4}
+
+In [263]: a.intersection(b)
+Out[263]: {3, 4}
+
+In [264]: a-b
+Out[264]: {1, 2}
+
+In [265]: b-a
+Out[265]: {5, 6}
+
+In [266]: a^b
+Out[266]: {1, 2, 5, 6}
+
+In [267]: a\|b
+  Cell In[267], line 1
+    a\|b
+      ^
+SyntaxError: unexpected character after line continuation character
+
+
+In [268]: c={1,2}
+
+In [269]: c.issubset(a)
+Out[269]: True
+
+In [270]: c<b
+Out[270]: False
+
+In [271]: c<=b
+Out[271]: False
+
+In [272]: c<A
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[272], line 1
+----> 1 c<A
+
+NameError: name 'A' is not defined
+
+In [273]: c<a
+Out[273]: True
+
+In [274]: c<=a
+Out[274]: True
+
+In [275]: a.issuperset(c)
+Out[275]: True
+
+In [276]: a>=c
+Out[276]: True
+
+In [277]: a={1,2}
+
+In [278]: b={3,4}
+
+In [279]: a.isdisjoint(b)
+Out[279]: True
+
+In [280]: b={1,2}
+
+In [281]: a<b
+Out[281]: False
+
+In [282]: a<=b
+Out[282]: True
+
+In [283]: a={1,2,3}
+
+In [284]: b={3,4,5}
+
+In [285]: a|=b
+
+In [286]: a
+Out[286]: {1, 2, 3, 4, 5}
+
+In [287]: a&=b
+
+In [288]: a
+Out[288]: {3, 4, 5}
+
+In [289]: a-=b
+
+In [290]: a
+Out[290]: set()
+
+In [291]: a={1,2,3}
+
+In [292]: b={3,4,5}
+
+In [293]: a-=b
+
+In [294]: a
+Out[294]: {1, 2}
+
+In [295]: a={1,2,3}
+
+In [296]: a^=b
+
+In [297]: a
+Out[297]: {1, 2, 4, 5}
+
+In [298]: st={"apple", "banana", "mango"}
+
+In [299]: for item in st:
+     ...:     print(item + ":"+hash(st))
+     ...: 
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[299], line 2
+      1 for item in st:
+----> 2     print(item + ":"+hash(st))
+
+TypeError: unhashable type: 'set'
+
+In [300]: for item in st:
+     ...:     print(item + ":"+hash(item))
+     ...: 
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[300], line 2
+      1 for item in st:
+----> 2     print(item + ":"+hash(item))
+
+TypeError: can only concatenate str (not "int") to str
+
+In [301]: for item in st:
+     ...:     print(item,hash(item))
+     ...: 
+mango -2935954720104315806
+apple 5384074482077082189
+banana 1933636664155671382
+
+In [302]: hash("mango")
+Out[302]: -2935954720104315806
+
+In [303]: 
+'''
