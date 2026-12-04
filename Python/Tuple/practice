@@ -1,0 +1,335 @@
+'''
+
+In [336]: id(ls)
+Out[336]: 4351817152
+
+In [337]: ls.append(13)
+
+In [338]: id(ls)
+Out[338]: 4351817152
+
+In [339]: ls.append(14)
+
+In [340]: for i in range(15,30):
+     ...:     ls.append(i)
+     ...:     print(id(ls))
+     ...: 
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+
+In [341]: for i in range(31,40):
+     ...:     ls.append(i)
+     ...:     print(id(ls))
+     ...: 
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+4351817152
+
+In [342]: clear
+
+
+In [343]: a=1000
+
+In [344]: b=2000
+
+In [345]: c=3000
+
+In [346]: id(a)
+Out[346]: 4373415376
+
+In [347]: id(b)
+Out[347]: 4373424560
+
+In [348]: id(c)
+Out[348]: 4373426480
+
+In [349]: tup=(a,b,c)
+
+In [350]: id(tup)
+Out[350]: 4373354176
+
+In [351]: id(tup[0])
+Out[351]: 4373415376
+
+In [352]: id(tup[1])==tup[1]
+Out[352]: False
+
+In [353]: id(tup[1])==id(b)
+Out[353]: True
+
+In [354]: ls=[1,2,3]
+
+In [355]: tup=(ls,)
+
+In [356]: id(ls)==id(tup[0])
+Out[356]: True
+
+In [357]: tup[0].append(4)
+
+In [358]: tup
+Out[358]: ([1, 2, 3, 4],)
+
+In [359]: t1 = ()
+     ...: t2 = (10,)
+     ...: t3 = (10, 20)
+     ...: t4 = (10, 20, 30)
+
+In [360]: t1.__sizeof__()
+Out[360]: 24
+
+In [361]: t2.__sizeof__()
+Out[361]: 32
+
+In [362]: t3.__sizeof__()
+Out[362]: 40
+
+In [363]: t4.__sizeof__()
+Out[363]: 48
+
+In [364]: tup=(ls,)
+     ...: 
+     ...: 
+     ...: 
+
+In [365]: tup
+Out[365]: ([1, 2, 3, 4],)
+
+In [366]: tup[0]=[100,200]
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[366], line 1
+----> 1 tup[0]=[100,200]
+
+TypeError: 'tuple' object does not support item assignment
+
+In [367]: a=(1,2,3)
+
+In [368]: a=b
+
+In [369]: a=(1,2,3)
+
+In [370]: b=a
+
+In [371]: id(a)
+Out[371]: 4374171328
+
+In [372]: id(b)==id(a)
+Out[372]: True
+
+In [373]: a=(3,4,5)
+
+In [374]: a
+Out[374]: (3, 4, 5)
+
+In [375]: tup[-1]
+Out[375]: [1, 2, 3, 4]
+
+In [376]: a[-1]
+Out[376]: 5
+
+In [377]: tup=[[10,20],30,40]
+
+In [378]: new_tup=tup[0:2]
+
+In [379]: new_tup
+Out[379]: [[10, 20], 30]
+
+In [380]: id(tup) is id(new_tup)
+Out[380]: False
+
+In [381]: new_tup[0].append(30)
+
+In [382]: new_tup
+Out[382]: [[10, 20, 30], 30]
+
+In [383]: tup
+Out[383]: [[10, 20, 30], 30, 40]
+
+In [384]: new_tup=tup[:]
+
+In [385]: id(tup) is id(new_tup)
+Out[385]: False
+
+In [386]: id(tup) == id(new_tup)
+Out[386]: False
+
+In [387]: tup = (10, 20, 30)
+
+In [388]: new_tup = tup[:]
+
+In [389]: new_tup = tup[:]
+
+In [390]: id(tup) == id(new_tup)
+Out[390]: True
+
+In [391]: t1 = (10, 20, 30)
+     ...: t2 = (40, 50, 60)
+
+In [392]: t1+t2
+Out[392]: (10, 20, 30, 40, 50, 60)
+
+In [393]: t1.__add_(t2)
+---------------------------------------------------------------------------
+AttributeError                            Traceback (most recent call last)
+Cell In[393], line 1
+----> 1 t1.__add_(t2)
+
+AttributeError: 'tuple' object has no attribute '__add_'
+
+In [394]: t1.__add__(t2)
+Out[394]: (10, 20, 30, 40, 50, 60)
+
+In [395]: 3*t1
+Out[395]: (10, 20, 30, 10, 20, 30, 10, 20, 30)
+
+In [396]: t1*3
+Out[396]: (10, 20, 30, 10, 20, 30, 10, 20, 30)
+
+In [397]: lst=[10,50]
+
+In [398]: tup=(lst,)
+
+In [399]: tup=tup*3
+
+In [400]: tup
+Out[400]: ([10, 50], [10, 50], [10, 50])
+
+In [401]: id(tup[0]) is id(tup[1])
+Out[401]: False
+
+In [402]: id(tup[0]) ==  id(tup[1])
+Out[402]: True
+
+In [403]: tup[0].append(100)
+
+In [404]: tup
+Out[404]: ([10, 50, 100], [10, 50, 100], [10, 50, 100])
+
+In [405]: tup = (10, 20, 30, 40, 50)
+
+In [406]: first ,*middle, last=tup
+
+In [407]: first
+Out[407]: 10
+
+In [408]: middle
+Out[408]: [20, 30, 40]
+
+In [409]: last
+Out[409]: 50
+
+In [410]: a=(,)
+  Cell In[410], line 1
+    a=(,)
+       ^
+SyntaxError: invalid syntax
+
+
+In [411]: a=tuple(,)
+  Cell In[411], line 1
+    a=tuple(,)
+            ^
+SyntaxError: invalid syntax
+
+
+In [412]: a=())
+  Cell In[412], line 1
+    a=())
+        ^
+SyntaxError: unmatched ')'
+
+
+In [413]: a=()
+
+In [414]: b=()
+
+In [415]: a is b
+Out[415]: True
+
+In [416]: tup = (40, 10, 30, 20)
+
+In [417]: sorted(tup)
+Out[417]: [10, 20, 30, 40]
+
+In [418]: sorted(tup , reverse=true)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[418], line 1
+----> 1 sorted(tup , reverse=true)
+
+NameError: name 'true' is not defined
+
+In [419]: sorted(tup , reverse=True)
+Out[419]: [40, 30, 20, 10]
+
+In [420]: tup(sorted(tup))
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[420], line 1
+----> 1 tup(sorted(tup))
+
+TypeError: 'tuple' object is not callable
+
+In [421]: tupple(sorted(tup))
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[421], line 1
+----> 1 tupple(sorted(tup))
+
+NameError: name 'tupple' is not defined
+
+In [422]: tuple(sorted(tup))
+Out[422]: (10, 20, 30, 40)
+
+In [423]: del tup
+
+In [424]: tup
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[424], line 1
+----> 1 tup
+
+NameError: name 'tup' is not defined
+
+In [425]: a= 100,"python", 20.5
+
+In [426]: a
+Out[426]: (100, 'python', 20.5)
+
+In [427]: from collections import namedtuple
+     ...: 
+
+In [428]: Students= namedtuple(
+     ...: "Student",
+     ...: ["id","name","marks"]
+     ...: )
+
+In [429]: s1= Students(100,"shivendra",96)
+
+In [430]: s1
+Out[430]: Student(id=100, name='shivendra', marks=96)
+
+In [431]: s1.id
+Out[431]: 100
+
+In [432]: 
+'''

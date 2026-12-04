@@ -1,0 +1,387 @@
+'''
+
+TypeError: 'tuple' object is not callable
+
+In [421]: tupple(sorted(tup))
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[421], line 1
+----> 1 tupple(sorted(tup))
+
+NameError: name 'tupple' is not defined
+
+In [422]: tuple(sorted(tup))
+Out[422]: (10, 20, 30, 40)
+
+In [423]: del tup
+
+In [424]: tup
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[424], line 1
+----> 1 tup
+
+NameError: name 'tup' is not defined
+
+In [425]: a= 100,"python", 20.5
+
+In [426]: a
+Out[426]: (100, 'python', 20.5)
+
+In [427]: from collections import namedtuple
+     ...: 
+
+In [428]: Students= namedtuple(
+     ...: "Student",
+     ...: ["id","name","marks"]
+     ...: )
+
+In [429]: s1= Students(100,"shivendra",96)
+
+In [430]: s1
+Out[430]: Student(id=100, name='shivendra', marks=96)
+
+In [431]: s1.id
+Out[431]: 100
+
+In [432]: clear
+
+
+In [433]: d={}
+
+In [434]: type(d)
+Out[434]: dict
+
+In [435]: dir(d)
+Out[435]: 
+['__class__',
+ '__class_getitem__',
+ '__contains__',
+ '__delattr__',
+ '__delitem__',
+ '__dir__',
+ '__doc__',
+ '__eq__',
+ '__format__',
+ '__ge__',
+ '__getattribute__',
+ '__getitem__',
+ '__getstate__',
+ '__gt__',
+ '__hash__',
+ '__init__',
+ '__init_subclass__',
+ '__ior__',
+ '__iter__',
+ '__le__',
+ '__len__',
+ '__lt__',
+ '__ne__',
+ '__new__',
+ '__or__',
+ '__reduce__',
+ '__reduce_ex__',
+ '__repr__',
+ '__reversed__',
+ '__ror__',
+ '__setattr__',
+ '__setitem__',
+ '__sizeof__',
+ '__str__',
+ '__subclasshook__',
+ 'clear',
+ 'copy',
+ 'fromkeys',
+ 'get',
+ 'items',
+ 'keys',
+ 'pop',
+ 'popitem',
+ 'setdefault',
+ 'update',
+ 'values']
+
+In [436]: d
+Out[436]: {}
+
+In [437]: d["name"]="Shivendra"
+
+In [438]: s
+Out[438]: {<__main__.Employee at 0x1048a0830>, <__main__.Employee at 0x1048a3d70>}
+
+In [439]: d
+Out[439]: {'name': 'Shivendra'}
+
+In [440]: d["age"]=21
+
+In [441]: d
+Out[441]: {'name': 'Shivendra', 'age': 21}
+
+In [442]: d[(1.1,2.2)]="Coordinated"
+
+In [443]: d
+Out[443]: {'name': 'Shivendra', 'age': 21, (1.1, 2.2): 'Coordinated'}
+
+In [444]: d[frozenset{1,2,3}]="Frozen set"
+  Cell In[444], line 1
+    d[frozenset{1,2,3}]="Frozen set"
+      ^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+
+
+In [445]: d[frozenset({1,2,3)}]="Frozen set"
+  Cell In[445], line 1
+    d[frozenset({1,2,3)}]="Frozen set"
+                      ^
+SyntaxError: closing parenthesis ')' does not match opening parenthesis '{'
+
+
+In [446]: d[frozenset({1,2,3})]="Frozen set"
+
+In [447]: d
+Out[447]: 
+{'name': 'Shivendra',
+ 'age': 21,
+ (1.1, 2.2): 'Coordinated',
+ frozenset({1, 2, 3}): 'Frozen set'}
+
+In [448]: d[[1,2]]="List"
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[448], line 1
+----> 1 d[[1,2]]="List"
+
+TypeError: unhashable type: 'list'
+
+In [449]: d = {
+     ...:     "name": "Shivendra",
+     ...:     "age": 24,
+     ...:     "role": "Developer"
+     ...: }
+
+In [450]: list(d)
+Out[450]: ['name', 'age', 'role']
+
+In [451]: list(d.values())
+Out[451]: ['Shivendra', 24, 'Developer']
+
+In [452]: ls=list(d.items())
+
+In [453]: ls
+Out[453]: [('name', 'Shivendra'), ('age', 24), ('role', 'Developer')]
+
+In [454]: ls[0].append("error")
+---------------------------------------------------------------------------
+AttributeError                            Traceback (most recent call last)
+Cell In[454], line 1
+----> 1 ls[0].append("error")
+
+AttributeError: 'tuple' object has no attribute 'append'
+
+In [455]: for k in d:
+     ...:     print(d)
+     ...: 
+{'name': 'Shivendra', 'age': 24, 'role': 'Developer'}
+{'name': 'Shivendra', 'age': 24, 'role': 'Developer'}
+{'name': 'Shivendra', 'age': 24, 'role': 'Developer'}
+
+In [456]: for k in d:
+     ...:     print(k)
+     ...: 
+name
+age
+role
+
+In [457]: d=dict.fromkeys(['a','b','c'],[])
+
+In [458]: d
+Out[458]: {'a': [], 'b': [], 'c': []}
+
+In [459]: d.get('a').append(12)
+
+In [460]: d
+Out[460]: {'a': [12], 'b': [12], 'c': [12]}
+
+In [461]: import sys
+     ...: 
+     ...: d = {}
+     ...: 
+     ...: print(type(d))
+     ...: print(d.__sizeof__())
+     ...: print(sys.getsizeof(d))
+     ...: 
+     ...: d = {"name": "A", "age": 24}
+     ...: 
+     ...: print(d.__sizeof__())
+     ...: print(sys.getsizeof(d))
+     ...: 
+     ...: # Dictionary memory changes as it grows.
+<class 'dict'>
+48
+64
+168
+184
+
+In [462]: d = {"a": 1, "b": 2}
+     ...: 
+     ...: keys = d.keys()
+     ...: key_list = list(d.keys())
+     ...: 
+     ...: print(type(keys))
+     ...: print(type(key_list))
+     ...: 
+     ...: d["c"] = 3
+     ...: 
+     ...: print(keys)
+     ...: print(key_list)
+     ...: 
+     ...: # dict_keys is dynamic; list is a snapshot.
+<class 'dict_keys'>
+<class 'list'>
+dict_keys(['a', 'b', 'c'])
+['a', 'b']
+
+In [463]: print(hash(1))
+     ...: print(hash(1.0))
+     ...: print(hash(True))
+     ...: 
+     ...: print(1 == 1.0)
+     ...: print(1.0 == True)
+     ...: 
+     ...: d = {}
+     ...: 
+     ...: d[1] = "Integer"
+     ...: d[1.0] = "Float"
+     ...: d[True] = "Boolean"
+     ...: 
+     ...: print(d)
+     ...: print(len(d))
+     ...: 
+     ...: # Equal keys with equal hashes address the same entry.
+1
+1
+1
+True
+True
+{1: 'Boolean'}
+1
+
+In [464]: d = {}
+     ...: 
+     ...: d[(1, 2)] = "Tuple"
+     ...: 
+     ...: try:
+     ...:     d[[1, 2]] = "List"
+     ...: except TypeError as e:
+     ...:     print(e)
+     ...: 
+     ...: print(d)
+     ...: 
+     ...: # Tuple is hashable here; list is not.
+unhashable type: 'list'
+{(1, 2): 'Tuple'}
+
+In [465]: d = {}
+     ...: 
+     ...: d["a"] = 1
+     ...: d["b"] = 2
+     ...: d["c"] = 3
+     ...: 
+     ...: print(list(d))
+     ...: 
+     ...: d["a"] = 100
+     ...: 
+     ...: print(list(d))
+     ...: 
+     ...: del d["b"]
+     ...: 
+     ...: print(list(d))
+     ...: 
+     ...: d["b"] = 200
+     ...: 
+     ...: print(list(d))
+     ...: 
+     ...: # Updating retains position.
+     ...: # Deleting and reinserting moves the key to the end.
+['a', 'b', 'c']
+['a', 'b', 'c']
+['a', 'c']
+['a', 'c', 'b']
+
+In [466]: d1 = {
+     ...:     "name": "A",
+     ...:     "skills": ["Python", "Django"]
+     ...: }
+     ...: 
+     ...: d2 = d1.copy()
+     ...: 
+     ...: print(d1 is d2)
+     ...: print(d1["skills"] is d2["skills"])
+     ...: 
+     ...: d2["skills"].append("SQL")
+     ...: 
+     ...: print(d1)
+     ...: print(d2)
+     ...: 
+     ...: # New outer dictionary, shared nested list.
+False
+True
+{'name': 'A', 'skills': ['Python', 'Django', 'SQL']}
+{'name': 'A', 'skills': ['Python', 'Django', 'SQL']}
+
+In [467]: d1 = {"a": 1, "b": 2}
+     ...: d2 = {"b": 200, "c": 3}
+     ...: 
+     ...: d3 = d1 | d2
+     ...: 
+     ...: print(d3)
+     ...: print(d1)
+     ...: 
+     ...: d1 |= d2
+     ...: 
+     ...: print(d1)
+     ...: 
+     ...: # | creates a new dictionary.
+     ...: # |= updates the existing dictionary.
+{'a': 1, 'b': 200, 'c': 3}
+{'a': 1, 'b': 2}
+{'a': 1, 'b': 200, 'c': 3}
+
+In [468]: d = {
+     ...:     "a": 10,
+     ...:     "b": 20,
+     ...:     "c": 30
+     ...: }
+     ...: 
+     ...: print(list(reversed(d)))
+     ...: 
+     ...: print(d.popitem())
+     ...: print(d.popitem())
+     ...: 
+     ...: print(d)
+     ...: 
+     ...: # Reverse iteration and popitem use insertion order.
+['c', 'b', 'a']
+('c', 30)
+('b', 20)
+{'a': 10}
+
+In [469]: class Employee:
+     ...:     def __init__(self, name, age):
+     ...:         self.name = name
+     ...:         self.age = age
+     ...: 
+     ...: e = Employee("A", 24)
+     ...: 
+     ...: print(e.__dict__)
+     ...: 
+     ...: e.role = "Developer"
+     ...: 
+     ...: print(e.__dict__)
+     ...: 
+     ...: # Instance attributes are commonly stored in an instance dictionary.
+{'name': 'A', 'age': 24}
+{'name': 'A', 'age': 24, 'role': 'Developer'}
+
+In [470]: 
+'''
