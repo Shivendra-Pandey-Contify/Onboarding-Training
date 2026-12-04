@@ -1,0 +1,333 @@
+'''     ...: e = Employee("A", 24)
+     ...: 
+     ...: print(e.__dict__)
+     ...: 
+     ...: e.role = "Developer"
+     ...: 
+     ...: print(e.__dict__)
+     ...: 
+     ...: # Instance attributes are commonly stored in an instance dictionary.
+{'name': 'A', 'age': 24}
+{'name': 'A', 'age': 24, 'role': 'Developer'}
+
+In [470]: list(d.keys())
+Out[470]: ['a']
+
+In [471]: ls=list(d.keys())
+
+In [472]: ls
+Out[472]: ['a']
+
+In [473]: ls[0]='b'
+
+In [474]: ls
+Out[474]: ['b']
+
+In [475]: d
+Out[475]: {'a': 10}
+
+In [476]:  a=[1,2]
+
+In [477]: a.append([3,4])
+
+In [478]: a
+Out[478]: [1, 2, [3, 4]]
+
+In [479]: len(a)
+Out[479]: 3
+
+In [480]: s={1,2,3}
+
+In [481]: s.discard(5)
+
+In [482]: s
+Out[482]: {1, 2, 3}
+
+In [483]: clear
+
+
+In [484]: lis = [10, 20, 30, 20, 40, 50]
+
+In [485]: len(lis)
+Out[485]: 6
+
+In [486]: max(lis)
+Out[486]: 50
+
+In [487]: min(lis)
+Out[487]: 10
+
+In [488]: sum(lis)
+Out[488]: 170
+
+In [489]: sorted(lis)
+Out[489]: [10, 20, 20, 30, 40, 50]
+
+In [490]: sorted(lis, reversed=true)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[490], line 1
+----> 1 sorted(lis, reversed=true)
+
+NameError: name 'true' is not defined
+
+In [491]: sorted(lis, reverse=true)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[491], line 1
+----> 1 sorted(lis, reverse=true)
+
+NameError: name 'true' is not defined
+
+In [492]: reverse(lis)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[492], line 1
+----> 1 reverse(lis)
+
+NameError: name 'reverse' is not defined
+
+In [493]: reversed(lis)
+Out[493]: <list_reverseiterator at 0x104c109d0>
+
+In [494]: list(reversed(lis))
+Out[494]: [50, 40, 20, 30, 20, 10]
+
+In [495]: any(lis)
+Out[495]: True
+
+In [496]: enumerate(lis)
+Out[496]: <enumerate at 0x104a556c0>
+
+In [497]: list(enumerate(lis))
+Out[497]: [(0, 10), (1, 20), (2, 30), (3, 20), (4, 40), (5, 50)]
+
+In [498]: lis.count(10)
+Out[498]: 1
+
+In [499]: lis.index(50)
+Out[499]: 5
+
+In [500]: lis.append(60)
+     ...: lis.extend([70, 80])
+     ...: lis.insert(0, 5)
+     ...: lis.remove(20)
+     ...: lis.pop()
+     ...: lis.sort()
+     ...: lis.reverse()
+
+In [501]: lis
+Out[501]: [70, 60, 50, 40, 30, 20, 10, 5]
+
+In [502]: s = {10, 20, 30, 40, 50}
+
+In [503]: len(s)
+Out[503]: 5
+
+In [504]: max(s)
+Out[504]: 50
+
+In [505]: s.sort()
+---------------------------------------------------------------------------
+AttributeError                            Traceback (most recent call last)
+Cell In[505], line 1
+----> 1 s.sort()
+
+AttributeError: 'set' object has no attribute 'sort'
+
+In [506]: sorted(s)
+Out[506]: [10, 20, 30, 40, 50]
+
+In [507]: s.remove(100)
+---------------------------------------------------------------------------
+KeyError                                  Traceback (most recent call last)
+Cell In[507], line 1
+----> 1 s.remove(100)
+
+KeyError: 100
+
+In [508]: s.discard(100)
+
+In [509]: a = {1, 2, 3, 4}
+     ...: b = {3, 4, 5, 6}
+     ...: 
+     ...: a.union(b)                 # {1, 2, 3, 4, 5, 6}
+     ...: a.intersection(b)          # {3, 4}
+     ...: a.difference(b)            # {1, 2}
+     ...: a.symmetric_difference(b)  # {1, 2, 5, 6}
+     ...: 
+     ...: a.issubset(b)
+     ...: a.issuperset(b)
+     ...: a.isdisjoint(b)
+     ...: 
+     ...: a | b
+     ...: a & b
+     ...: a - b
+     ...: a ^ b
+Out[509]: {1, 2, 5, 6}
+
+In [510]: t = (10, 20, 30, 20, 40, 50)
+     ...: 
+     ...: len(t)             # 6
+     ...: max(t)             # 50
+     ...: min(t)             # 10
+     ...: sum(t)             # 170
+     ...: sorted(t)          # [10, 20, 20, 30, 40, 50]
+     ...: 
+     ...: any(t)             # True
+     ...: all(t)             # True
+     ...: 
+     ...: tuple(reversed(t))
+     ...: list(enumerate(t))
+     ...: 
+     ...: t.count(20)        # 2
+     ...: t.index(30)        # 2
+     ...: 
+     ...: t1 = (1, 2)
+     ...: t2 = (3, 4)
+     ...: 
+     ...: t1 + t2            # (1, 2, 3, 4)
+     ...: t1 * 3             # (1, 2, 1, 2, 1, 2)
+     ...: 
+     ...: # Tuple unpacking
+     ...: a, b = (100, 200)
+     ...: a
+     ...: b
+Out[510]: 200
+
+In [511]: a
+Out[511]: 100
+
+     ...: s.strip()
+     ...: print(s)
+     ...: s.lstrip()
+     ...: print(s)
+     ...: s.rstrip()
+     ...: print(s)
+     ...: s.replace("Python", "Java")
+     ...: print(s)
+     ...: s.find("Program")
+     ...: s.index("Python")
+     ...: s.count("m")
+     ...: 
+     ...: s.startswith("  Py")
+     ...: s.endswith("  "))
+     ...: s.split()
+     ...: print(s)
+     ...: "-".join(["Python", "Java", "C"])
+     ...: print(s)
+     ...: s.isalpha()
+     ...: print(s)
+     ...: s.isdigit()
+     ...: print(s)
+     ...: s.isalnum()
+     ...: print(s)
+     ...: s.isspace()
+     ...: print(s)
+     ...: s.islower()
+     ...: print(s)
+     ...: s.isupper()
+     ...: print(s)
+     ...: s.istitle()
+     ...: print(s)
+     ...: s.center(40, "*")
+     ...: print(s)
+     ...: s.ljust(30, "-")
+     ...: print(s)
+     ...: s.rjust(30, "-")
+     ...: print(s)
+     ...: s.zfill(30)
+     ...: print(s)
+     ...: s.partition("Programming")
+     ...: print(s)
+     ...: s.rpartition(" ")
+     ...: print(s)
+     ...: s.splitlines()
+     ...: print(s)
+     ...: s.encode()
+  Cell In[512], line 31
+    s.endswith("  "))
+                    ^
+SyntaxError: unmatched ')'
+
+
+     ...: s.strip()
+     ...: print(s)
+     ...: s.lstrip()
+     ...: print(s)
+     ...: s.rstrip()
+     ...: print(s)
+     ...: s.replace("Python", "Java")
+     ...: print(s)
+     ...: s.find("Program")
+     ...: s.index("Python")
+     ...: s.count("m")
+     ...: 
+     ...: s.startswith("  Py")
+     ...: s.endswith("  ")
+     ...: s.split()
+     ...: print(s)
+     ...: "-".join(["Python", "Java", "C"])
+     ...: print(s)
+     ...: s.isalpha()
+     ...: print(s)
+     ...: s.isdigit()
+     ...: print(s)
+     ...: s.isalnum()
+     ...: print(s)
+     ...: s.isspace()
+     ...: print(s)
+     ...: s.islower()
+     ...: print(s)
+     ...: s.isupper()
+     ...: print(s)
+     ...: s.istitle()
+     ...: print(s)
+     ...: s.center(40, "*")
+     ...: print(s)
+     ...: s.ljust(30, "-")
+     ...: print(s)
+     ...: s.rjust(30, "-")
+     ...: print(s)
+     ...: s.zfill(30)
+     ...: print(s)
+     ...: s.partition("Programming")
+     ...: print(s)
+     ...: s.rpartition(" ")
+     ...: print(s)
+     ...: s.splitlines()
+     ...: print(s)
+     ...: s.encode()
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+  Python Programming  
+Out[513]: b'  Python Programming  '
+
+In [514]: d={}
+
+In [515]: d.get('a')
+
+In [516]: 
+ '''
