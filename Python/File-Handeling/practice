@@ -1,0 +1,512 @@
+''' 
+In [3]: encoded=text.encode("utf-8")
+
+In [4]: encoded
+Out[4]: b'Hello'
+
+In [5]: type(encoded)
+Out[5]: bytes
+
+In [6]: list(encoded)
+Out[6]: [72, 101, 108, 108, 111]
+
+In [7]: text2=encoded.decode("utf-8")
+
+In [8]: text2
+Out[8]: 'Hello'
+
+In [9]: import os
+
+In [10]: os.getcwd()
+Out[10]: '/Users/shivendrapandey/Desktop/python-practice'
+
+In [11]: os.listdir()
+Out[11]: ['.venv', '.python-version']
+
+In [12]: os.chdir("/Users/shivendrapandey/Desktop/python-practe")
+---------------------------------------------------------------------------
+FileNotFoundError                         Traceback (most recent call last)
+Cell In[12], line 1
+----> 1 os.chdir("/Users/shivendrapandey/Desktop/python-practe")
+
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/shivendrapandey/Desktop/python-practe'
+
+In [13]: os.chdir("/Users/shivendrapandey/Desktop")
+
+In [14]: os.getcwd()
+Out[14]: '/Users/shivendrapandey/Desktop'
+
+In [15]: from pathlib import Path
+
+In [16]: home=Path.home()
+
+In [17]: home
+Out[17]: PosixPath('/Users/shivendrapandey')
+
+In [18]: cwd=Path.cwd()
+
+In [19]: cwd
+Out[19]: PosixPath('/Users/shivendrapandey/Desktop')
+
+In [20]: os.chdir("/Users/shivendrapandey/Desktop/python-practice")
+
+In [21]: cwd
+Out[21]: PosixPath('/Users/shivendrapandey/Desktop')
+
+In [22]: cwd=Path.cwd()
+
+In [23]: cwd
+Out[23]: PosixPath('/Users/shivendrapandey/Desktop/python-practice')
+
+In [24]: path = Path("documents/employees.txt")
+
+In [25]: file_path = home / "Desktop" / "employees.txt"
+
+In [26]: file_path
+Out[26]: PosixPath('/Users/shivendrapandey/Desktop/employees.txt')
+
+In [27]: 
+
+In [27]: path.is_absolute()
+Out[27]: False
+
+In [28]: absolute_path=home/path
+
+In [29]: absolute_path.is_absolute()
+Out[29]: True
+
+In [30]: path = Path.home() / "Desktop" / "employees.txt"
+    ...: 
+    ...: # Complete file name
+    ...: path.name
+    ...: # 'employees.txt'
+    ...: 
+    ...: # File name without extension
+    ...: path.stem
+    ...: # 'employees'
+    ...: 
+    ...: # File extension
+    ...: path.suffix
+    ...: # '.txt'
+    ...: 
+    ...: # Parent directory
+    ...: path.parent
+    ...: # PosixPath('/Users/your_username/Desktop')
+    ...: 
+    ...: # Root/anchor
+    ...: path.anchor
+    ...: # '/'
+    ...: 
+    ...: # All parent directories
+    ...: list(path.parents)
+    ...: 
+    ...: # Check existence
+    ...: path.exists()
+    ...: 
+    ...: # Check whether it is a file
+    ...: path.is_file()
+    ...: 
+    ...: # Check whether it is a directory
+    ...: path.is_dir()
+    ...: 
+    ...: # Absolute path
+    ...: path.is_absolute()
+Out[30]: True
+
+In [31]: path = Path.home() / "Desktop" / "employees.txt"
+
+In [32]: path.name
+Out[32]: 'employees.txt'
+
+In [33]: path.stem
+Out[33]: 'employees'
+
+In [34]: path.suffix
+Out[34]: '.txt'
+
+In [35]: path.parent
+Out[35]: PosixPath('/Users/shivendrapandey/Desktop')
+
+In [36]: path.anchor
+Out[36]: '/'
+
+In [37]: list(path.parents)
+Out[37]: 
+[PosixPath('/Users/shivendrapandey/Desktop'),
+ PosixPath('/Users/shivendrapandey'),
+ PosixPath('/Users'),
+ PosixPath('/')]
+
+In [38]: path.exists()
+Out[38]: False
+
+In [39]: path.is_file()
+Out[39]: False
+
+In [40]: base= Path.home() / "Desktop" / "file-handling-lab"
+
+In [41]: base.mkdir(parents=True, exist_ok=True)
+
+In [42]: documents=base / "documents"
+
+In [43]: images= base / "images"
+
+In [44]: backup= base / "backup"
+
+In [45]: documents.mkdir(exist_ok=True)
+    ...: images.mkdir(exist_ok=True)
+    ...: backup.mkdir(exist_ok=True)
+
+In [46]: file1= documents / "employees.txt"
+
+In [47]: file1.touch()
+
+In [48]: file2= documents / "students.txt"
+
+In [49]: file2.touch()
+
+In [50]: file3 = documents / "notes.txt"
+
+In [51]: file3.touch()
+
+In [52]: base.exists()
+Out[52]: True
+
+In [53]: base.is_dir()
+Out[53]: True
+
+In [54]: list(base.iterdir())
+Out[54]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/.DS_Store'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/images'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup')]
+
+In [55]: # Only files
+    ...: for item in base.iterdir():
+    ...:     if item.is_file():
+    ...:         print(item.name)
+    ...: 
+.DS_Store
+
+In [56]: for item in base.iterdir():
+    ...:     if item.is_dir():
+    ...:         print(item.name)
+    ...: 
+images
+documents
+backup
+
+In [57]: for item in documents.iterdir():
+    ...:     print(item.name)
+    ...: 
+notes.txt
+employees.txt
+students.txt
+
+In [58]: list(base.rglob(".txt"))
+Out[58]: []
+
+In [59]: list(base.rglob("*.txt"))
+Out[59]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt')]
+
+In [60]: files = [
+    ...:     base / "report1.txt",
+    ...:     base / "report2.txt",
+    ...:     base / "program1.py",
+    ...:     base / "program2.py",
+    ...:     documents / "employee_report.txt",
+    ...:     backup / "old_report.txt"
+    ...: ]
+    ...: 
+    ...: for path in files:
+    ...:     path.touch()
+    ...: 
+
+In [61]: list(base.glob("*.txt"))
+Out[61]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')]
+
+In [62]: 
+    ...: list(base.glob("*.py"))
+Out[62]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')]
+
+In [63]: list(base.glob("*report*"))
+Out[63]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')]
+
+In [64]: # All text files including subdirectories
+    ...: list(base.rglob("*.txt"))
+Out[64]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employee_report.txt'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt')]
+
+In [65]: # All Python files recursively
+    ...: list(base.rglob("*.py"))
+Out[65]: 
+[PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'),
+ PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')]
+
+In [66]: source = base / "report1.txt"
+    ...: destination = documents / "report1.txt"
+    ...: 
+    ...: source.replace(destination)
+Out[66]: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/report1.txt')
+
+In [67]: old_path = documents / "report1.txt"
+    ...: new_path = documents / "monthly_report.txt"
+    ...: 
+    ...: old_path.rename(new_path)
+Out[67]: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt')
+
+In [68]: import shutil
+    ...: 
+    ...: source = documents / "monthly_report.txt"
+    ...: destination = backup / "monthly_report.txt"
+    ...: 
+    ...: shutil.copy2(source, destination)
+Out[68]: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/monthly_report.txt')
+
+In [69]: file_path = backup / "monthly_report.txt"
+    ...: 
+    ...: file_path.unlink()
+    ...: 
+    ...: file_path.exists()
+    ...: # False
+Out[69]: False
+
+In [70]: empty_folder = base / "empty_folder"
+
+In [71]: empty_folder.mkdir(exist_ok=true)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[71], line 1
+----> 1 empty_folder.mkdir(exist_ok=true)
+
+NameError: name 'true' is not defined
+
+In [72]: empty_folder.mkdir(exist_ok=True)
+
+In [73]: empty_folder.rmdir()
+
+In [74]: employees= documents / "employees.txt"
+
+In [75]: employees
+Out[75]: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt')
+
+In [76]: with employees.open(mode="w", encoding="utf-8") as file:
+    ...:     file.write("Shiv\n")
+    ...:     file.write("Rahul\n")
+    ...:     file.write("Amit\n")
+    ...: 
+
+In [77]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     data = file.read()
+    ...: print(data)
+Shiv
+Rahul
+Amit
+
+
+In [78]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     print(file.readline())
+    ...: 
+Shiv
+
+
+In [79]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     print(file.readline())
+    ...: 
+Shiv
+
+
+In [80]: print(file.readline())
+---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+Cell In[80], line 1
+----> 1 print(file.readline())
+
+ValueError: I/O operation on closed file.
+
+In [81]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     print(file.readline())
+    ...:     print(file.readline())
+    ...:     print(file.readline())
+    ...: 
+Shiv
+
+Rahul
+
+Amit
+
+
+In [82]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     for line in file:
+    ...:         print(line.strip())
+    ...: 
+Shiv
+Rahul
+Amit
+
+In [83]: file_path = documents / "notes.txt"
+    ...: 
+    ...: # Write data
+    ...: with file_path.open(mode="w", encoding="utf-8") as file:
+    ...:     file.write("Learning Python File Handling")
+    ...: 
+
+In [84]: file
+Out[84]: <_io.TextIOWrapper name='/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt' mode='w' encoding='utf-8'>
+
+In [85]: type(file)
+Out[85]: _io.TextIOWrapper
+
+In [86]: with file_path.open(mode="w", encoding="utf-8") as file:
+    ...:     result = file.write("Hello")
+    ...: 
+    ...: result
+    ...: # 5
+Out[86]: 5
+
+In [87]: with file_path.open(mode="a", encoding="utf-8") as file:
+    ...:     file.write("\nLearning Django")
+    ...: 
+
+In [88]: lines = [
+    ...:     "Python\n",
+    ...:     "Django\n",
+    ...:     "SQL\n"
+    ...: ]
+    ...: 
+    ...: with file_path.open(mode="w", encoding="utf-8") as file:
+    ...:     file.writelines(lines)
+    ...: 
+
+In [89]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:     print(file.closed)
+    ...: 
+False
+
+In [90]: print(file.closed)
+True
+
+In [91]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...:      print(file.tell())
+    ...:     # 0
+    ...: 
+    ...:     print(file.read(4))
+    ...:     # Shiv
+    ...: 
+    ...:     print(file.tell())
+  File <string>:5
+    print(file.read(4))
+                       ^
+IndentationError: unindent does not match any outer indentation level
+
+
+In [93]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...: 
+    ...:     print(file.tell())
+    ...:     # 0
+    ...: 
+    ...:     print(file.read(4))
+    ...:     # Shiv
+    ...: 
+    ...:     print(file.tell())
+    ...:     # 4
+    ...: 
+0
+Shiv
+4
+
+In [94]: with employees.open(mode="r", encoding="utf-8") as file:
+    ...: 
+    ...:     print(file.read(4))
+    ...:     # Shiv
+    ...: 
+    ...:     file.seek(0)
+    ...: 
+    ...:     print(file.read(4))
+    ...:     # Shiv
+    ...: 
+Shiv
+Shiv
+
+In [95]: import csv
+
+In [96]: employees_data = [
+    ...:     ["name", "department", "salary"],
+    ...:     ["Rahul", "Engineering", 75000],
+    ...:     ["Amit", "Sales", 65000],
+    ...:     ["Priya", "Operations", 70000]
+    ...: ]
+
+In [97]: csv_file= base /"employees.csv"
+
+In [98]: with csv_file.open(mode="w",encoding="utf-8",newline="") as file:
+    ...:     writer=csv.writer(file)
+    ...:     writer.writerows(employees_data)
+    ...: 
+
+In [99]: with csv_file.open("r", encoding="utf-8", newline="") as file:
+    ...: 
+    ...:     reader = csv.reader(file)
+    ...: 
+    ...:     for row in reader:
+    ...:         print(row)
+    ...: 
+['name', 'department', 'salary']
+['Rahul', 'Engineering', '75000']
+['Amit', 'Sales', '65000']
+['Priya', 'Operations', '70000']
+
+In [100]: with csv_file.open("r", encoding="utf-8", newline="") as file:
+     ...: 
+     ...:     reader = csv.DictReader(file)
+     ...: 
+     ...:     print(reader.fieldnames)
+     ...: 
+     ...:     for row in reader:
+     ...:         print(row)
+     ...: 
+['name', 'department', 'salary']
+{'name': 'Rahul', 'department': 'Engineering', 'salary': '75000'}
+{'name': 'Amit', 'department': 'Sales', 'salary': '65000'}
+{'name': 'Priya', 'department': 'Operations', 'salary': '70000'}
+
+In [101]: people = [
+     ...:     {"name": "Veronica", "age": 29},
+     ...:     {"name": "Audrey", "age": 32},
+     ...:     {"name": "Sam", "age": 24}
+     ...: ]
+
+In [102]: people_file = base / "people.csv"
+     ...: 
+     ...: with people_file.open("w", encoding="utf-8", newline="") as file:
+     ...: 
+     ...:     writer = csv.DictWriter(
+     ...:         file,
+     ...:         fieldnames=["name", "age"]
+     ...:     )
+     ...: 
+     ...:     # Write column headers
+     ...:     writer.writeheader()
+     ...: 
+     ...:     # Write records
+     ...:     writer.writerows(people)
+     ...: 
+
+In [103]: 
+'''

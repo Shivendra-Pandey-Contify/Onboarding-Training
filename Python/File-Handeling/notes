@@ -1,0 +1,238 @@
+1. File Cursor – Most Important Internal Concept
+1. File cursor maintains the current reading position.
+   - When a file opens, the cursor starts at position 0.
+   - Every read operation moves the cursor forward.
+   - Python reads from the current cursor position, not necessarily from the beginning.
+2. tell()
+   - Returns the current file position.
+   - Helps identify where the next read will happen.
+3. read(n)
+   - Reads the next n characters in text mode.
+   - It does not mean n lines.
+   - Cursor advances after reading.
+4. Why does the second read() return empty?
+   - Because the first read() consumed the remaining content.
+   - The cursor has reached EOF (End Of File).
+   - Python returns an empty string ''.
+5. seek()
+   - Changes the cursor position.
+   - seek(0) moves the cursor back to the beginning.
+   - Allows reading the same file content again.
+6. Important distinction:
+   - tell() reports a position.
+   - seek() changes a position.
+   - read() consumes content and advances the position.
+Manager question: Why does read() not read the file again when called twice?
+
+Because file reading is cursor-based. The first read advances the cursor to EOF, so the second read has no remaining content.
+2. Text Mode vs Binary Mode – Internal Difference
+1. Text mode (r, w, a)
+   - Python works with strings (str).
+   - File bytes are decoded into characters when reading.
+   - Writing strings requires encoding them into bytes.
+   - Encoding such as UTF-8 determines how characters are represented.
+2. Binary mode (rb, wb, ab)
+   - Python works with bytes (bytes).
+   - No automatic encoding or decoding takes place.
+   - Useful for images, PDFs, audio and other binary files.
+3. Important internal difference:
+Text mode	Binary mode
+Returns str	Returns bytes
+Encoding/decoding involved	No encoding/decoding
+read(4) reads 4 characters	read(4) reads 4 bytes
+Position values have text-stream semantics	Position represents byte offsets
+
+4. Important manager-level point:
+- In text mode, tell() values should not always be interpreted as simple byte offsets.
+- They are opaque positioning values intended to work with seek().
+3. File Opening Modes – Actual Behaviour
+Mode	Internal behaviour
+r	Opens existing file for reading
+w	Creates or truncates existing file
+a	Writes at the end of the file
+x	Creates a new file; fails if it exists
+r+	Reading and writing without truncating
+w+	Reading and writing, but truncates existing content
+a+	Reading and appending
+rb	Reads binary data
+wb	Writes binary data
+
+Important points:
+1. w is dangerous if existing content needs to be preserved because it truncates the file.
+2. a preserves existing content and adds new content at the end.
+3. r+ does not automatically move the cursor to the end before writing.
+4. a+ opens for reading and appending; writes go to the end.
+5. x prevents accidental overwriting of an existing file.
+4. Context Manager – with Statement
+1. with open() manages the file lifecycle.
+2. Python uses the file object's context management methods:
+   - __enter__()
+   - __exit__()
+3. __enter__() enters the context and provides the file object.
+4. __exit__() handles cleanup when execution leaves the block.
+5. File gets closed even if an exception occurs inside the block.
+Important manager question: Why use with instead of manually calling close()?
+
+Because the context manager guarantees cleanup when control leaves the block, including when an exception occurs. It reduces resource leaks.
+5. Reading Methods – Internal Behaviour
+Method	Working
+read()	Reads remaining content
+read(n)	Reads the next n characters in text mode
+readline()	Reads one line
+readlines()	Reads all remaining lines into a list
+for line in file	Reads line by line through iteration
+
+Important internal points:
+1. readlines() loads all remaining lines into memory.
+2. File iteration reads incrementally and is more memory-efficient.
+3. readline() advances the cursor after reading a line.
+4. All these methods operate from the current cursor position.
+5. Reading methods return different data types depending on text or binary mode.
+Manager question: Why prefer file iteration over readlines() for large files?
+
+Because readlines() loads all lines into memory, whereas iteration processes lines incrementally, reducing memory consumption.
+6. Encoding – How Python Handles File Content
+1. Files store bytes, not Python string objects.
+2. When reading in text mode, Python decodes bytes into strings.
+3. When writing in text mode, Python encodes strings into bytes.
+4. UTF-8 is a commonly used encoding.
+5. Incorrect encoding can cause UnicodeDecodeError while reading.
+6. Explicitly specifying encoding makes file handling more predictable across environments.
+Example:
+with open("employees.txt", "r", encoding="utf-8") as file:    data = file.read()
+
+
+
+Manager question: Why specify encoding explicitly?
+
+Because different systems may use different default encodings. Explicit UTF-8 helps maintain consistent behaviour.
+7. CSV File Handling – Important Internals
+1. CSV is a structured text format used to store tabular data.
+2. csv.reader() returns rows as lists.
+3. csv.DictReader() returns rows as dictionaries using column headers as keys.
+4. CSV values are generally read as strings, even when they represent numbers.
+5. Type conversion is necessary when numerical calculations are required.
+Important: Why use newline=""?
+
+When opening CSV files, newline="" allows the CSV module to handle newline processing itself and prevents unwanted blank lines, particularly on Windows.
+
+Example:
+with open("employees.csv", "w", encoding="utf-8", newline="") as file:    writer = csv.writer(file)    writer.writerows(employees_data)
+
+
+
+8. Pathlib – File and Directory Handling
+1. Path represents filesystem paths using Python objects.
+2. / operator joins path components.
+3. exists() checks whether a path exists.
+4. is_file() checks whether it is a file.
+5. is_dir() checks whether it is a directory.
+6. mkdir() creates directories.
+7. parents=True creates missing parent directories.
+8. exist_ok=True prevents an error when the directory already exists.
+9. iterdir() iterates over directory contents.
+10. touch() creates an empty file if it doesn't exist.
+Important distinction:
+- Path handles filesystem paths.
+- open() handles file content and reading/writing.
+- These are different responsibilities.
+1. What happens internally when we open a file in Python?
+
+Python creates a file object that acts as an interface between our program and the operating system. It maintains information such as the file mode, current cursor position, encoding and underlying file resource.
+
+2. What is a file cursor?
+
+A file cursor is the current position from where the next read or write operation happens. Whenever we read data, the cursor moves forward.
+
+3. Why does read() return an empty string when called again?
+
+Because the first read() has already consumed the available content and moved the cursor to the end of the file. We need seek(0) to move the cursor back to the beginning.
+
+4. What is the difference between read() and read(4)?
+
+read() reads all remaining content, whereas read(4) reads the next four characters in text mode.
+
+5. What is the difference between tell() and seek()?
+
+tell() tells us the current cursor position, while seek() changes the cursor position.
+
+6. What is the difference between text mode and binary mode?
+
+Text mode reads data as strings (str) and performs encoding/decoding. Binary mode reads raw bytes (bytes) without decoding.
+
+7. If read(4) reads four characters, does it mean four bytes?
+
+No. In text mode, it reads four characters, which may occupy more than four bytes depending on the encoding. In binary mode, read(4) reads four bytes.
+
+8. Why do we use with open() instead of normal open()?
+
+Because with automatically closes the file when the block exits, even if an exception occurs. It helps prevent resource leaks.
+
+9. What happens when we open a file using w mode?
+
+It creates the file if it doesn't exist. If it already exists, its previous content is truncated.
+
+10. What is the difference between w and a mode?
+
+w overwrites existing content, whereas a adds new content at the end without removing existing content.
+
+11. What is the difference between r+ and w+?
+
+r+ allows reading and writing without truncating existing content, while w+ allows reading and writing but truncates the file when opened.
+
+12. Why do we specify encoding="utf-8"?
+
+Because files store bytes, and encoding defines how Python converts between bytes and text. Specifying UTF-8 helps ensure consistent text handling across systems.
+
+13. What is the difference between readlines() and file iteration?
+
+readlines() loads all lines into a list in memory, whereas file iteration reads lines progressively. Iteration is generally better for large files.
+
+14. What is the difference between readline() and readlines()?
+
+readline() reads one line at a time, while readlines() reads all remaining lines and returns them as a list.
+
+15. What is a context manager internally?
+
+A context manager uses __enter__() when entering the with block and __exit__() when leaving it. For files, this mechanism handles cleanup and closing.
+
+16. Why do we use newline="" while working with CSV files?
+
+It allows the CSV module to handle newline characters itself and helps prevent unwanted blank lines, particularly when writing CSV files on Windows.
+
+17. What is the difference between csv.reader and csv.DictReader?
+
+csv.reader returns each row as a list, whereas csv.DictReader returns each row as a dictionary using column headers as keys.
+
+18. Does Python automatically convert CSV values into integers?
+
+No. CSV values are generally read as strings. We must explicitly convert them using functions like int() or float().
+
+19. What is the difference between Path.exists() and Path.is_file()?
+
+exists() checks whether the path exists, whereas is_file() checks whether the path exists and points to a regular file.
+
+20. Why do we use pathlib instead of manually creating file paths?
+
+pathlib provides an object-oriented and platform-independent way to work with filesystem paths. It makes path joining and directory operations cleaner.
+
+Scenario-based questions (important for manager)
+21. What happens if an exception occurs inside a with open() block?
+
+The exception propagates normally, but Python still calls the context manager's cleanup mechanism, so the file is closed.
+
+22. If I read a file completely and then call write(), what happens?
+
+It depends on the file mode. In a readable/writable mode, writing happens at the current cursor position. If the cursor is at EOF, the new content is written at the end.
+
+23. If I use seek(0) in append mode, will writing overwrite the first character?
+
+No. In append mode, writes are forced to the end of the file, even if we move the cursor elsewhere.
+
+24. Why should we avoid read() for very large files?
+
+Because it loads all remaining content into memory at once. For large files, iteration or chunk-based reading is more memory-efficient.
+
+25. What is the difference between file content and a file path?
+
+A path identifies where a file is located in the filesystem. File handling operations such as read() and write() work with the file's content through an opened file object.
