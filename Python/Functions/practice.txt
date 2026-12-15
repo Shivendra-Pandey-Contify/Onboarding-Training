@@ -1,0 +1,112 @@
+
+In [159]: def greet():
+     ...:     print("Hello")
+     ...: 
+     ...: print(greet)
+     ...: print(type(greet))
+     ...: print(callable(greet))
+     ...: print(id(greet))
+<function greet at 0x106d30ea0>
+<class 'function'>
+True
+4409462432
+
+In [160]: def greet():
+     ...:     print("Hello")
+     ...: 
+     ...: new_greet = greet
+
+In [161]: new_greet is greet
+Out[161]: True
+
+In [162]: del greet
+
+In [163]: new_greet()
+Hello
+
+In [164]: def multiply(x, y):
+     ...:     """Return the product of two numbers."""
+     ...:     result = x * y
+     ...:     return result
+     ...: 
+
+In [165]: multiply.__name__()
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[165], line 1
+----> 1 multiply.__name__()
+
+TypeError: 'str' object is not callable
+
+In [166]: multiply.__name__
+Out[166]: 'multiply'
+
+In [167]: multiply.__doc__
+Out[167]: 'Return the product of two numbers.'
+
+In [168]: multiply.__module__
+Out[168]: '__main__'
+
+In [169]: 
+
+In [169]: multiply.__defaults__
+
+In [170]: multiply.__code__
+Out[170]: <code object multiply at 0x106d24d50, file "<ipython-input-164-87c9ccb82ae6>", line 1>
+
+In [171]: multiply.__code__.co_name
+     ...: multiply.__code__.co_varnames
+     ...: multiply.__code__.co_argcount
+     ...: multiply.__code__.co_consts
+     ...: multiply.__code__.co_nlocals
+Out[171]: 3
+
+In [172]: multiply.__code__.co_consts
+Out[172]: ('Return the product of two numbers.',)
+
+In [173]: multiply.__code__.co_argcount
+Out[173]: 2
+
+In [174]: multiply.__code__.co_varnames
+Out[174]: ('x', 'y', 'result')
+
+In [175]: multiply.__code__.co_name
+Out[175]: 'multiply'
+
+In [176]: def modify(items):
+     ...:     items.append(40)
+     ...: 
+     ...: numbers = [10, 20, 30]
+     ...: 
+     ...: modify(numbers)
+     ...: 
+     ...: print(numbers)
+[10, 20, 30, 40]
+
+In [177]: def modify(items):
+     ...:     items = [100, 200]
+     ...: 
+     ...: numbers = [10, 20, 30]
+     ...: 
+     ...: modify(numbers)
+     ...: 
+     ...: print(numbers)
+[10, 20, 30]
+
+In [178]: def change(x):
+     ...:     x = x + 10
+     ...: 
+     ...: number = 5
+     ...: 
+     ...: change(number)
+     ...: 
+     ...: print(number)
+5
+
+In [179]: def multiply(x, y):
+     ...:     return x * y
+     ...: 
+     ...: multiply(10, 20)
+Out[179]: 200
+
+In [180]: 
