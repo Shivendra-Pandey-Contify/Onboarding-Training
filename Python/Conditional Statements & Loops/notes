@@ -1,0 +1,643 @@
+'''
+**Focus:** Internal working, execution flow, memory behaviour, important edge cases, and the kind of points a manager may ask follow-up questions about.
+
+# **1. Conditional Statements — Deep Internals**
+
+## **1.1 Truth-value testing**
+
+- Python does not require an `if` condition to return only `True` or `False`.
+- Python checks the **truth value** of the object supplied to `if`.
+- Internally, Python follows this order:
+  1. Calls `obj.__bool__()` if the object implements it.
+  2. Otherwise, calls `obj.__len__()` if available.
+  3. If neither is implemented, the object is considered truthy.
+- If `__bool__()` returns `False`, the object is falsy.
+- If `__len__()` returns `0`, the object is falsy.
+
+**Example:**
+
+```
+numbers = []if numbers:    print("Not empty")else:    print("Empty")
+```
+
+Python checks the truth value of `numbers`. Since its length is zero, the condition is false.
+
+**Manager answer:**
+
+"Python uses the truth-value testing protocol. It checks `__bool__()` first, then `__len__()`. That's why empty collections are falsy without explicitly comparing them with `False`."
+
+## **1.2 Truthiness is different from equality**
+
+- `if x:` checks whether `x` is truthy.
+- `if x == True:` checks whether `x` compares equal to `True`.
+- These are not equivalent operations.
+
+```
+x = 10if x:    print("Truthy")if x == True:    print("Equal to True")
+```
+
+Output:
+
+```
+Truthy
+```
+
+**Important:** `10` is truthy, but `10 == True` is false.
+
+## **1.3 Short-circuit evaluation**
+
+This is one of the most important concepts to understand internally.
+
+- `and` stops evaluating when it encounters the first falsy operand.
+- `or` stops evaluating when it encounters the first truthy operand.
+- Python evaluates operands from left to right.
+- The second operand may never execute.
+
+```
+def check():    print("Function executed")    return Trueprint(False and check())print(True or check())
+```
+
+Output:
+
+```
+False
+True
+```
+
+The function is never executed because Python already knows the result.
+
+**Manager answer:**
+
+"Short-circuiting is an evaluation optimization. Python evaluates left to right and skips unnecessary expressions once the result is determined."
+
+## **1.4&#x20;**`and`**&#x20;and&#x20;**`or`**&#x20;do not necessarily return Boolean values**
+
+This is a common manager-level question.
+
+- `and` returns the first falsy operand, or the last operand if all are truthy.
+- `or` returns the first truthy operand, or the last operand if all are falsy.
+- They return operands, not necessarily `True` or `False`.
+
+```
+print(10 and 20)print(0 and 20)print(10 or 20)print(0 or 20)
+```
+
+Output:
+
+```
+20
+0
+10
+20
+```
+
+**Remember:** The operands are returned directly; Python does not convert the result into a Boolean.
+
+## **1.5 Operator precedence**
+
+Important precedence order:
+
+1. Comparisons: `==`, `!=`, `>`, `<`, `>=`, `<=`
+2. `not`
+3. `and`
+4. `or`
+
+```
+x = 10print(x > 5 and x < 20)
+```
+
+Python evaluates the comparisons before applying `and`.
+
+**Manager point:** Use parentheses when the intended grouping is not immediately clear. Do not depend on someone remembering precedence rules.
+
+## **1.6 Comparison chaining**
+
+Python supports chained comparisons.
+
+```
+x = 15print(10 < x < 20)
+```
+
+Conceptually:
+
+```
+10 < x and x < 20
+```
+
+Important internal detail:
+
+- The middle expression is evaluated only once.
+- If the first comparison is false, the second comparison is skipped.
+
+This is different from manually repeating an expression that might have side effects.
+
+## **1.7 String comparison**
+
+- Strings are compared lexicographically.
+- Python compares characters using their Unicode code points.
+- Comparison proceeds from left to right.
+- The first differing character determines the result.
+- If one string is a prefix of another, the shorter string is considered smaller.
+
+```
+print("apple" < "banana")  # Trueprint("app" < "apple")     # Trueprint("A" < "a")           # True
+```
+
+**Manager point:** String comparison is not based on dictionary meaning or alphabetical language rules. It is based on Unicode code-point ordering.
+
+## **1.8&#x20;**`if`**,&#x20;**`elif`**, and&#x20;**`else`**&#x20;execution flow**
+
+- Conditions are evaluated from top to bottom.
+- The first condition that evaluates to true executes its block.
+- Remaining conditions are skipped.
+- `else` executes only when no preceding condition matches.
+- `elif` is useful when conditions are mutually exclusive alternatives.
+
+```
+x = 15if x > 20:    print("A")elif x > 10:    print("B")elif x > 5:    print("C")else:    print("D")
+```
+
+Output:
+
+```
+B
+```
+
+**Manager question: Why doesn't Python execute the next&#x20;**`elif`**?**
+
+Because an `if-elif-else` chain selects only the first matching branch. It does not evaluate every branch independently.
+
+## **1.9 Nested conditions vs compound conditions**
+
+Nested conditions:
+
+```
+if age >= 18:    if has_id:        print("Allowed")
+```
+
+Compound condition:
+
+```
+if age >= 18 and has_id:    print("Allowed")
+```
+
+Important difference:
+
+- Nested conditions create separate decision levels.
+- Compound conditions combine multiple checks into one expression.
+- Short-circuiting still applies to compound conditions.
+- Choose based on readability and whether later checks depend on earlier checks.
+
+## **1.10&#x20;**`match-case`**&#x20;— structural pattern matching**
+
+- Introduced in Python 3.10.
+- Matches a value against patterns.
+- It is not simply a replacement for every `if-elif` chain.
+- `_` acts as a wildcard pattern.
+- `|` can combine alternative patterns.
+- A `case` can have an additional condition called a guard, using `if`.
+
+```
+command = "start"match command:    case "start":        print("Starting")    case "stop":        print("Stopping")    case _:        print("Unknown command")
+```
+
+**Manager point:** Pattern matching can inspect the structure of data, not just compare a value with constants.
+
+# **2. Loops — Deep Internals**
+
+## **2.1 How does a&#x20;**`for`**&#x20;loop actually work?**
+
+Very important
+
+A Python `for` loop uses the **iterator protocol**.
+
+Consider:
+
+```
+numbers = [10, 20, 30]for num in numbers:    print(num)
+```
+
+Conceptually, Python performs these operations:
+
+```
+iterator = iter(numbers)while True:    try:        num = next(iterator)        print(num)    except StopIteration:        break
+```
+
+Internally:
+
+1. `iter(numbers)` obtains an iterator.
+2. `next(iterator)` requests the next item.
+3. The iterator maintains its current position or state.
+4. When no items remain, it signals completion using `StopIteration`.
+5. The `for` loop handles that termination automatically.
+
+**Manager answer:**
+
+"A `for` loop works through the iterator protocol. It obtains an iterator using `iter()`, repeatedly requests values using `next()`, and stops when the iterator raises `StopIteration`."
+
+## **2.2 Iterable vs Iterator**
+
+This distinction is extremely important.
+
+| Iterable                                         | Iterator                                  |
+| ------------------------------------------------ | ----------------------------------------- |
+| An object from which an iterator can be obtained | An object that produces values one by one |
+| Supports `iter()`                                | Supports `iter()` and `next()`            |
+| May not maintain iteration state itself          | Maintains its iteration state             |
+| Example: list, tuple, string                     | Example: `list_iterator`                  |
+
+```
+numbers = [10, 20, 30]iterator = iter(numbers)print(next(iterator))print(next(iterator))print(next(iterator))
+```
+
+Output:
+
+```
+10
+20
+30
+```
+
+**Important internal points:**
+
+- A list is iterable, but it is not itself an iterator.
+- `iter(numbers)` creates an iterator object.
+- An iterator remembers its current position.
+- Once exhausted, a normal iterator stays exhausted.
+
+## **2.3&#x20;**`__iter__()`**&#x20;and&#x20;**`__next__()`
+
+Two important iterator methods:
+
+- `__iter__()` returns an iterator.
+- `__next__()` returns the next available value.
+- When no value remains, `__next__()` raises `StopIteration`.
+
+You can inspect this:
+
+```
+numbers = [10, 20, 30]iterator = iter(numbers)print(type(numbers))print(type(iterator))print(hasattr(numbers, "__iter__"))print(hasattr(numbers, "__next__"))print(hasattr(iterator, "__iter__"))print(hasattr(iterator, "__next__"))
+```
+
+Expected result:
+
+```
+<class 'list'>
+<class 'list_iterator'>
+
+True
+False
+
+True
+True
+```
+
+**Manager point:** Every iterator is iterable, but every iterable is not necessarily an iterator.
+
+## **2.4 How to create a custom iterator**
+
+A custom iterator class implements the iterator protocol.
+
+```
+class Count:    def __init__(self, limit):        self.current = 1        self.limit = limit    def __iter__(self):        return self    def __next__(self):        if self.current <= self.limit:            value = self.current            self.current += 1            return value        raise StopIterationobj = Count(3)for value in obj:    print(value)
+```
+
+Output:
+
+```
+1
+2
+3
+```
+
+**Understand these internals:**
+
+- `self.current` stores the iterator's state.
+- `__iter__()` returns the iterator object itself.
+- `__next__()` controls how each value is generated.
+- `StopIteration` tells the `for` loop that iteration is complete.
+
+## **2.5 Why is&#x20;**`range()`**&#x20;memory efficient?**
+
+Important
+
+```
+numbers = range(1, 1000000)
+```
+
+- `range()` does not create a list containing one million integers.
+- It represents an arithmetic progression.
+- It stores the range parameters rather than materializing all the values.
+- Values are produced as they are requested during iteration.
+
+```
+r = range(2, 10, 2)print(list(r))
+```
+
+Output:
+
+```
+[2, 4, 6, 8]
+```
+
+**Important details:**
+
+- Start is included.
+- Stop is excluded.
+- Step controls the increment or decrement.
+- A negative step supports reverse progression.
+
+```
+print(list(range(10, 0, -2)))
+```
+
+Output:
+
+```
+[10, 8, 6, 4, 2]
+```
+
+**Manager answer:**
+
+"`range()` is memory efficient because it represents a progression instead of storing every generated integer in a list."
+
+## **2.6 Why is the stop value excluded in&#x20;**`range()`**?**
+
+```
+range(1, 5)
+```
+
+Produces:
+
+```
+1, 2, 3, 4
+```
+
+Important reason:
+
+- It makes the number of elements easy to calculate.
+- `range(0, n)` produces exactly `n` values.
+- It aligns naturally with zero-based indexing.
+
+For example:
+
+```
+numbers = [10, 20, 30, 40]for i in range(len(numbers)):    print(numbers[i])
+```
+
+The generated indexes are `0, 1, 2, 3`.
+
+## **2.7 How does a&#x20;**`while`**&#x20;loop work internally?**
+
+- Python checks the condition before executing the loop body.
+- If the condition is true, the body executes.
+- After the body finishes, the condition is checked again.
+- This continues until the condition becomes false.
+
+```
+count = 1while count <= 3:    print(count)    count += 1
+```
+
+**Important distinction:**
+
+- `for` obtains values from an iterator.
+- `while` repeatedly evaluates a Boolean condition.
+- A `while` loop does not automatically advance a counter. The programmer must update the relevant state.
+
+**Manager question: Why does an infinite loop happen?**
+
+Because the condition never becomes false, often because the variable controlling the condition is not updated correctly.
+
+## **2.8&#x20;**`break`**&#x20;— Internal control flow**
+
+- Immediately terminates the nearest enclosing loop.
+- Does not just skip one iteration.
+- Execution continues with the first statement after that loop.
+- In nested loops, it only terminates the innermost loop.
+
+```
+for i in range(3):    for j in range(3):        if j == 1:            break        print(i, j)
+```
+
+Output:
+
+```
+0 0
+1 0
+2 0
+```
+
+**point:** `break` exits only the nearest enclosing loop, not every loop in the program.
+
+## **2.9&#x20;**`continue`**&#x20;— Internal control flow**
+
+- Skips the remaining statements in the current iteration.
+- Moves control to the next iteration.
+- It does not terminate the loop.
+
+```
+for i in range(5):    if i == 2:        continue    print(i)
+```
+
+Output:
+
+```
+0
+1
+3
+4
+```
+
+**Important difference:**
+
+| `break`                        | `continue`                          |
+| ------------------------------ | ----------------------------------- |
+| Terminates the loop            | Skips the current iteration         |
+| Control moves outside the loop | Control moves to the next iteration |
+
+## **2.10&#x20;**`for-else`**&#x20;and&#x20;**`while-else`
+
+Frequently asked
+
+This is a special Python feature.
+
+- The `else` block executes when the loop completes normally.
+- If the loop terminates through `break`, the `else` block is skipped.
+- It is useful for search operations where you want to know whether an item was found.
+
+```
+numbers = [10, 20, 30, 40]for num in numbers:    if num == 30:        print("Found")        breakelse:    print("Not found")
+```
+
+Output:
+
+```
+Found
+```
+
+Now consider:
+
+```
+numbers = [10, 20, 40]for num in numbers:    if num == 30:        print("Found")        breakelse:    print("Not found")
+```
+
+Output:
+
+```
+Not found
+```
+
+**Critical internal understanding:**
+
+- `else` belongs to the loop, not to the `if`.
+- It runs if the loop completes without executing `break`.
+- It also runs when the loop has zero iterations.
+- A `return` or an exception that exits the loop prevents its `else` block from executing.
+
+
+"Loop `else` indicates normal completion without a `break`. It is especially useful in search problems because it avoids maintaining an additional flag variable."
+
+## **2.11 Modifying a collection while iterating**
+
+This is an important practical issue.
+
+Avoid directly removing items from a list while iterating over the same list.
+
+```
+numbers = [1, 2, 3, 4, 5]for num in numbers:    if num % 2 == 0:        numbers.remove(num)print(numbers)
+```
+
+This can produce unexpected results because removing an item shifts the positions of subsequent elements while the iterator is advancing.
+
+**Safer approaches:**
+
+**Approach 1 — Iterate over a copy**
+
+```
+for num in numbers[:]:    if num % 2 == 0:        numbers.remove(num)
+```
+
+**Approach 2 — Create a new list**
+
+```
+numbers = [1, 2, 3, 4, 5]numbers = [num for num in numbers if num % 2 != 0]
+```
+
+
+
+"Modifying a collection during iteration can change its structure while the iterator is traversing it. I prefer iterating over a copy or creating a new collection."
+
+## **2.12 Nested loops — Execution behaviour**
+
+```
+for i in range(2):    for j in range(3):        print(i, j)
+```
+
+Execution:
+
+```
+0 0
+0 1
+0 2
+1 0
+1 1
+1 2
+```
+
+Important points:
+
+- The inner loop completes all its iterations for each outer-loop iteration.
+- The inner loop is restarted when the outer loop advances.
+- Total iterations are the product of the iteration counts when both ranges are fixed.
+
+For example:
+
+```
+for i in range(3):    for j in range(4):        pass
+```
+
+Total inner-body executions:
+
+\\[ 3 \times 4 = 12 \\]
+
+**Manager point:** Nested loops can increase time complexity. Two loops each running `n` times generally result in \\(O(n^2)\\) time.
+
+## **2.13&#x20;**`pass`**&#x20;— No-operation statement**
+
+- `pass` does nothing when executed.
+- It is used as a placeholder where Python requires a statement syntactically.
+- It does not skip an iteration.
+- It does not terminate a loop.
+
+```
+for i in range(3):    passprint("Completed")
+```
+
+Output:
+
+```
+Completed
+```
+
+Do not confuse `pass` with `continue`.
+
+# **3. Important Time Complexity Points**
+
+These are useful when your manager asks how loops affect performance.
+
+| Operation / pattern                  | Typical time complexity |
+| ------------------------------------ | ----------------------- |
+| Single loop over `n` items           | \\(O(n)\\)              |
+| Two nested loops over `n` items      | \\(O(n^2)\\)            |
+| Three nested loops over `n` items    | \\(O(n^3)\\)            |
+| Binary-search-style repeated halving | \\(O(\log n)\\)         |
+| Loop over `range(n)`                 | \\(O(n)\\)              |
+| Access list item by index            | \\(O(1)\\)              |
+
+Remember:
+
+- `range(n)` itself is compact to create.
+- Iterating over its `n` values still takes \\(O(n)\\) time.
+- Nested loops do not always mean \\(O(n^2)\\); calculate how many times the inner body actually executes.
+
+
+| Question                                                      | Important answer                                                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| How does Python decide whether an object is true or false?    | Through `__bool__()` and then `__len__()`.                                                   |
+| Do `and` and `or` always return Boolean values?               | No. They return operands based on short-circuit evaluation.                                  |
+| What is short-circuit evaluation?                             | Skipping unnecessary operand evaluation once the result is determined.                       |
+| What is the difference between iterable and iterator?         | An iterable provides an iterator; an iterator produces values and maintains iteration state. |
+| How does a `for` loop work internally?                        | Through `iter()`, `next()`, and `StopIteration`.                                             |
+| What happens when an iterator is exhausted?                   | It raises `StopIteration`.                                                                   |
+| Why is `range()` memory efficient?                            | It represents a progression instead of storing all values in a list.                         |
+| Why is the stop value excluded in `range()`?                  | It supports predictable lengths and zero-based indexing.                                     |
+| What is the difference between `break` and `continue`?        | `break` exits the loop; `continue` skips the current iteration.                              |
+| What is the purpose of loop `else`?                           | It runs when the loop finishes without `break`.                                              |
+| Does loop `else` execute if the loop has zero iterations?     | Yes.                                                                                         |
+| Does `break` in an inner loop terminate the outer loop?       | No. It terminates only the nearest enclosing loop.                                           |
+| Why should we avoid modifying a list while iterating over it? | Changes to its structure can affect iteration and cause unexpected results.                  |
+| What is the difference between `while` and `for` internally?  | `for` uses the iterator protocol; `while` repeatedly evaluates a condition.                  |
+| What does `pass` do?                                          | Nothing; it is a placeholder statement.                                                      |
+
+# **5. Final Revision — The 15 Points You Must Remember**
+
+## **Conditional statements**
+
+- Truth-value testing uses `__bool__()` and then `__len__()`.
+- Truthiness is different from equality with `True`.
+- `and` and `or` use short-circuit evaluation.
+- `and` and `or` return operands, not necessarily Boolean values.
+- `if-elif-else` executes only the first matching branch.
+- String comparison is based on Unicode code-point ordering.
+- `match-case` supports structural pattern matching.\
+  ## **Loops**
+- `for` uses `iter()`, `next()`, and `StopIteration`.
+- Iterable and iterator are different objects/concepts.
+- Iterator maintains its own iteration state.
+- `range()` represents a progression without materializing a list.
+- `break` exits the nearest loop; `continue` skips one iteration.
+- Loop `else` executes only when the loop finishes without `break`.
+- Modifying a collection during iteration can cause unexpected behaviour.
+- Nested loops multiply the number of executions and can increase complexity.
+
+'''

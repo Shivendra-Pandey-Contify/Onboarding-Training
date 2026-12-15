@@ -1,0 +1,375 @@
+'''
+
+In [104]: "A" < "a"
+     ...: "a" < "b"
+     ...: "apple" < "apricot"
+     ...: "abc" < "abcd"
+Out[104]: True
+
+In [105]: A" < "a"
+  Cell In[105], line 1
+    A" < "a"
+           ^
+SyntaxError: unterminated string literal (detected at line 1)
+
+
+In [106]: "A" < "a"
+Out[106]: True
+
+In [107]: "a" < "b"
+Out[107]: True
+
+In [108]: def check():
+     ...:     print("Function executed")
+     ...:     return True
+     ...: 
+     ...: False and check()
+     ...: # No output
+     ...: 
+     ...: True or check()
+     ...: # No output
+     ...: 
+     ...: True and check()
+     ...: # Function executed
+     ...: # True
+Function executed
+Out[108]: True
+
+In [109]: print(10 and 20)
+20
+
+In [110]: print(0 and 20)
+0
+
+In [111]: print(10 or 20)
+10
+
+In [112]: print(0 or 20)
+20
+
+In [113]: if "hello":
+     ...:     print("Executed")
+     ...: 
+Executed
+
+In [114]: if []:
+     ...:     print("Executed")
+     ...: 
+
+In [115]: class Demo:
+     ...:     def __len__(self):
+     ...:         return 0
+     ...: 
+     ...: obj = Demo()
+     ...: 
+     ...: bool(obj)
+Out[115]: False
+
+In [116]: users = []
+     ...: 
+     ...: if users:
+     ...:     print("Users available")
+     ...: else:
+     ...:     print("No users available")
+     ...: 
+No users available
+
+In [117]: status_code = 404
+     ...: 
+     ...: match status_code:
+     ...:     case 200:
+     ...:         print("Success")
+     ...:     case 404:
+     ...:         print("Not found")
+     ...:     case 500:
+     ...:         print("Server error")
+     ...:     case _:
+     ...:         print("Unknown status")
+     ...: 
+Not found
+
+In [118]: match status_code:
+     ...:     case 200 | 201:
+     ...:         print("Successful response")
+     ...:     case _:
+     ...:         print("Other response")
+     ...: 
+Other response
+
+In [119]: 10 and 0
+Out[119]: 0
+
+In [120]: 0 and 10
+Out[120]: 0
+
+In [121]: 20 and 10
+Out[121]: 10
+
+In [122]: 0 and 0
+Out[122]: 0
+
+In [123]: 0 or 0
+Out[123]: 0
+
+In [124]: for char in "Python":
+     ...:     print(char)
+     ...: 
+     ...: for item in (10, 20, 30):
+     ...:     print(item)
+     ...: 
+     ...: for num in {1, 2, 3}:
+     ...:     print(num)
+     ...: 
+P
+y
+t
+h
+o
+n
+10
+20
+30
+1
+2
+3
+
+In [125]: num=[10,20,30,40]
+
+In [126]: iterator=iter(num)
+
+In [127]: interator.next()
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[127], line 1
+----> 1 interator.next()
+
+NameError: name 'interator' is not defined
+
+In [128]: next(iterator)
+Out[128]: 10
+
+In [129]: next(iterator)
+Out[129]: 20
+
+In [130]: next(iterator)
+Out[130]: 30
+
+In [131]: type(num)
+Out[131]: list
+
+In [132]: type(iterator)
+Out[132]: list_iterator
+
+In [133]: dir(iterator)
+Out[133]: 
+['__class__',
+ '__delattr__',
+ '__dir__',
+ '__doc__',
+ '__eq__',
+ '__format__',
+ '__ge__',
+ '__getattribute__',
+ '__getstate__',
+ '__gt__',
+ '__hash__',
+ '__init__',
+ '__init_subclass__',
+ '__iter__',
+ '__le__',
+ '__length_hint__',
+ '__lt__',
+ '__ne__',
+ '__new__',
+ '__next__',
+ '__reduce__',
+ '__reduce_ex__',
+ '__repr__',
+ '__setattr__',
+ '__setstate__',
+ '__sizeof__',
+ '__str__',
+ '__subclasshook__']
+
+In [134]: class Count:
+     ...:     def __init__(self, limit):
+     ...:         self.limit = limit
+     ...:         self.current = 0
+     ...: 
+     ...:     def __iter__(self):
+     ...:         return self
+     ...: 
+     ...:     def __next__(self):
+     ...:         if self.current < self.limit:
+     ...:             self.current += 1
+     ...:             return self.current
+     ...: 
+     ...:         raise StopIteration
+     ...: 
+     ...: 
+     ...: obj = Count(3)
+     ...: 
+     ...: for value in obj:
+     ...:     print(value)
+     ...: 
+1
+2
+3
+
+In [135]: list(range(5))
+Out[135]: [0, 1, 2, 3, 4]
+
+In [136]: list(range(2,7))
+Out[136]: [2, 3, 4, 5, 6]
+
+In [137]: list(range(0,9,2))
+Out[137]: [0, 2, 4, 6, 8]
+
+In [138]: list(range(1, 5))
+Out[138]: [1, 2, 3, 4]
+
+In [139]: list(range(5, 5))
+Out[139]: []
+
+In [140]: list(range(10, 0))
+Out[140]: []
+
+In [141]: list(range(10, 0, -1))
+Out[141]: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+
+In [142]: list(range(1, 10, 0))
+---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+Cell In[142], line 1
+----> 1 list(range(1, 10, 0))
+
+ValueError: range() arg 3 must not be zero
+
+In [143]: for i in range(3):
+     ...:     print(i)
+     ...: else:
+     ...:     print("Loop completed")
+     ...: 
+0
+1
+2
+Loop completed
+
+In [144]: for attempt in range(3):
+     ...: 
+     ...:     password = input("Enter password: ")
+     ...: 
+     ...:     if password == "python123":
+     ...:         print("Login successful")
+     ...:         break
+     ...: 
+     ...:     print("Incorrect password")
+     ...: 
+     ...: else:
+     ...:     print("Account locked")
+     ...: 
+Enter password: 1234
+Incorrect password
+Enter password: 1234
+Incorrect password
+Enter password: 1234
+Incorrect password
+Account locked
+
+In [145]: for attempt in range(3):
+     ...: 
+     ...:     password = input("Enter password: ")
+     ...: 
+     ...:     if password == "python123":
+     ...:         print("Login successful")
+     ...:         break
+     ...: 
+     ...:     print("Incorrect password")
+     ...: 
+     ...: else:
+     ...:     print("Account locked")
+     ...: 
+Enter password: python123
+Login successful
+
+In [146]: name=["Shiv","Rajat","Pandey"]
+
+In [147]: for index, value in enumerate(num):
+     ...:     print(index" : "value)
+  Cell In[147], line 2
+    print(index" : "value)
+               ^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+
+
+In [148]: for index, value in enumerate(num):
+     ...:     print(index+" : "+value)
+     ...: 
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[148], line 2
+      1 for index, value in enumerate(num):
+----> 2     print(index+" : "+value)
+
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+
+In [149]: for index, value in enumerate(num):
+     ...:     print(index,value)
+     ...: 
+0 10
+1 20
+2 30
+3 40
+
+In [150]: for index, value in enumerate(name):
+     ...:     print(index,value)
+     ...: 
+0 Shiv
+1 Rajat
+2 Pandey
+
+In [151]: for index, value in enumerate(name,start=1):
+     ...:     print(index,value)
+     ...: 
+1 Shiv
+2 Rajat
+3 Pandey
+
+In [152]: marks=[99,98,97]
+
+In [153]: for index, value in zip(marks,name):
+     ...:     print(index,value)
+     ...: 
+99 Shiv
+98 Rajat
+97 Pandey
+
+In [154]: employee = {
+     ...:     "name": "Amit",
+     ...:     "age": 25,
+     ...:     "salary": 50000
+     ...: }
+
+In [155]: for key in employee:
+     ...:     print(key)
+     ...: 
+name
+age
+salary
+
+In [156]: for value in employee.values():
+     ...:     print(value)
+     ...: 
+Amit
+25
+50000
+
+In [157]: for value in employee.items():
+     ...:     print(value)
+     ...: 
+('name', 'Amit')
+('age', 25)
+('salary', 50000)
+
+In [158]: 
+'''
