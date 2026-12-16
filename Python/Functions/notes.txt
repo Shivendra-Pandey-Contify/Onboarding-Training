@@ -1,0 +1,367 @@
+# **Python Functions 
+
+Scope: Function Definitions, Parameters, Argument Passing, Return Values, Scope, Function Internals and Advanced Function Arguments. Only important concepts; basic syntax excluded.
+
+These are the points worth maintaining in your notebook. Focus on internal working, memory/reference behaviour, execution and the reasoning behind Python's design.
+
+## **1. Function objects and internal representation**
+
+1\. **Functions are first-class objects in Python.**
+
+- A function is an object, not just a block of code.
+- It can be assigned to variables, passed as an argument, returned from another function and stored in collections.
+
+2\. **Function name and function object are different.**
+
+- The function name is a reference (namespace binding) to the actual function object.
+- Multiple variables can reference the same function object.
+- Reassigning one name does not destroy the function if another reference exists.
+
+3\. **Function definition creates a function object, not an execution.**
+
+- When Python encounters `def`, it creates a function object and binds its name.
+- The function body executes only when the function is called.
+
+4\. **Function object vs Code object vs Execution frame.**
+
+- Function object: Contains information required to call the function.
+- Code object: Contains compiled bytecode and execution metadata.
+- Execution frame: Represents the active execution environment of a particular function invocation.
+
+5\. **Important function attributes:**
+
+| Attribute         | Purpose                     |
+| ----------------- | --------------------------- |
+| `__name__`        | Function's name             |
+| `__doc__`         | Docstring                   |
+| `__defaults__`    | Positional default values   |
+| `__kwdefaults__`  | Keyword-only default values |
+| `__code__`        | Associated code object      |
+| `__globals__`     | Global namespace reference  |
+| `__closure__`     | References to closure cells |
+| `__annotations__` | Function annotations        |
+
+6\. **Functions are callable objects.**
+
+- Calling a function executes its associated code.
+- A function object supports the callable protocol.
+- `callable(function_name)` checks whether an object appears callable.
+
+## **2. Function execution and memory behaviour**
+
+7\. **Every function invocation has its own local execution environment.**
+
+- Local variables belong to the particular invocation.
+- Two calls of the same function do not share ordinary local variable bindings.
+- Recursive calls maintain separate execution states.
+
+8\. **Function calls involve execution frames.**
+
+- A frame maintains information about the current execution, including local variables, instruction position and references to surrounding execution state.
+- When a function returns, its execution frame is no longer an active frame.
+- Objects referenced elsewhere can continue to exist.
+
+9\. **Function definitions and function calls are different execution stages.**
+
+- Definition stage: Function object is created.
+- Call stage: Arguments are bound and function code executes.
+
+10\. **Recursive calls create independent invocation states.**
+
+- Each recursive call has its own local variables and execution state.
+- Earlier calls remain suspended until deeper calls return.
+- Excessive recursion can result in `RecursionError`.
+
+## **3. Argument passing — extremely important**
+
+11\. **Python follows call by object sharing (call by object reference).**
+
+- Python passes object references by value.
+- The function parameter receives a reference to the same object supplied by the caller.
+- Python does not automatically create a copy of the argument.
+
+12\. **Mutation and reassignment are fundamentally different.**
+
+- Mutation modifies the existing object.
+- Reassignment changes which object a local variable references.
+- Mutating a shared mutable object can affect the caller's view.
+- Reassigning a parameter does not reassign the caller's variable.
+
+13\. **Mutable and immutable objects behave differently when passed to functions.**
+
+- Mutable objects: Lists, dictionaries and sets can be modified in place.
+- Immutable objects: Integers, strings and tuples cannot be modified in place.
+- Rebinding a parameter works independently of the object's mutability.
+
+14\. **Aliasing is an important concept.**
+
+- Aliasing occurs when multiple variables reference the same object.
+- Changes made through one reference may be visible through another reference if the object is mutable.
+
+15\. **Argument passing does not mean copying.**
+
+- Passing a list to a function does not automatically create another list.
+- If an independent copy is required, it must be created explicitly.
+
+## **4. Return values and function termination**
+
+16\. **Every normally completed Python function call produces a return value.**
+
+- Explicit `return value` returns the specified object.
+- Bare `return` returns `None`.
+- Reaching the end without a return statement also returns `None`.
+
+17\. `print()`**&#x20;and&#x20;**`return`**&#x20;have different purposes.**
+
+- `print()` produces an external side effect.
+- `return` sends a result back to the caller.
+- Printed output is not automatically the function's return value.
+
+18\. **Return terminates the current function execution immediately.**
+
+- Statements after an executed return in the same execution path are not executed.
+- Control transfers back to the caller.
+
+19\. **Multiple return values are actually returned as a tuple.**
+
+- Python packs comma-separated return expressions into a tuple.
+- The caller can unpack that tuple into separate variables.
+
+Example:
+
+```
+def calculate(a, b):    return a + b, a - b, a * b
+```
+
+addition, subtraction, multiplication = calculate(10, 5)
+
+```
+```
+
+20\. **Returning a mutable object does not automatically copy it.**
+
+- The returned reference points to the same object.
+- Caller and function may therefore refer to the same mutable object.
+
+## **5. Scope and namespace resolution — LEGB**
+
+21\. **Python uses the LEGB rule for name resolution.**
+
+| Order | Scope     | Meaning                |
+| ----- | --------- | ---------------------- |
+| L     | Local     | Current function       |
+| E     | Enclosing | Outer function         |
+| G     | Global    | Module-level namespace |
+| B     | Built-in  | Built-in names         |
+
+22\. **Variable lookup and variable assignment are different operations.**
+
+- Name lookup searches the applicable namespaces.
+- Assignment inside a function generally makes that name local unless declared otherwise.
+- This is why referencing a local variable before assigning it can raise `UnboundLocalError`.
+
+23\. **Local variables are determined by the function's code, not simply by the execution order.**
+
+- If a name is assigned anywhere in a function body, Python generally treats it as local throughout that function unless declared `global` or `nonlocal`.
+
+24\. `global`**&#x20;and&#x20;**`nonlocal`**&#x20;have different purposes.**
+
+- `global`: Refers to a name in the module's global namespace.
+- `nonlocal`: Refers to an existing binding in an enclosing function scope.
+- Neither keyword creates a new scope.
+
+25\. **Enclosing variables can remain alive through closures.**
+
+- An inner function can retain access to variables from an outer function.
+- Those variables can survive even after the outer function has returned.
+
+## **6. Default arguments — very important manager topic**
+
+26\. **Default arguments are evaluated only once, when the function definition executes.**
+
+- They are not recalculated on every function call.
+- The resulting objects are stored with the function object.
+
+27\. **Default arguments are shared across calls when omitted.**
+
+- If a mutable object is used as a default, subsequent calls reuse that same object.
+- This can cause unexpected data persistence.
+
+28\. **Mutable default argument trap.**
+
+- Using `[]`, `{}` or `set()` directly as a default can produce shared-state bugs.
+- A mutation in one call can affect subsequent calls.
+
+29\. **Use&#x20;**`None`**&#x20;as a sentinel for mutable defaults.**
+
+- Set the default to `None`.
+- Create a fresh list or dictionary inside the function when no argument is supplied.
+- This prevents unintended sharing between calls.
+
+30\. **Default expressions are evaluated in the defining scope.**
+
+- Changing the original variable later does not change the already-evaluated default object.
+- However, if that default object is mutable, modifying the object itself can affect subsequent calls.
+
+## **7. Advanced parameter and argument handling**
+
+31\. `*args`**&#x20;collects extra positional arguments into a tuple.**
+
+- It allows a function to accept a variable number of positional arguments.
+- The tuple contains the additional positional argument objects.
+
+32\. `**kwargs`**&#x20;collects extra keyword arguments into a dictionary.**
+
+- It allows a function to accept additional named arguments.
+- Keyword names become dictionary keys.
+
+33\. **Parameter binding happens when the function is called.**
+
+- Python matches positional and keyword arguments with the function's declared parameters.
+- Missing required arguments, duplicate assignments and unexpected keywords cause `TypeError`.
+
+34\. **Argument collection and argument unpacking are opposites.**
+
+- `*args` in a definition collects positional arguments.
+- `**kwargs` in a definition collects keyword arguments.
+- `*` in a call unpacks an iterable into positional arguments.
+- `**` in a call unpacks a mapping into keyword arguments.
+
+35\. **Positional-only parameters (**`/`**).**
+
+- Parameters before `/` can only be supplied positionally.
+- Their names cannot be used as keyword arguments.
+- Useful for API flexibility and preventing dependency on parameter names.
+
+36\. **Keyword-only parameters (**`*`**).**
+
+- Parameters after `*` must be supplied by keyword.
+- They improve readability and make important argument meanings explicit.
+
+37\. **Positional-or-keyword parameters.**
+
+- These can be passed either by position or by keyword.
+- This is the default behaviour when `/` and `*` restrictions are absent.
+
+38\. **An argument cannot be assigned to the same parameter twice.**
+
+- Supplying a parameter positionally and again by keyword raises `TypeError`.
+
+39\. **Parameter names can affect API design.**
+
+- Positional-only parameters allow internal parameter names to change without breaking callers who use positional arguments.
+- Keyword-only parameters make calls more explicit and reduce ambiguity.
+
+## **8. Closures and lambda functions**
+
+40\. **A closure retains access to variables from an enclosing scope.**
+
+- An inner function can access variables even after the outer function has completed.
+- CPython uses closure cells to retain references to captured variables.
+
+41\. **Closures capture variable bindings, not necessarily frozen values.**
+
+- If an enclosing variable changes, the inner function can observe the updated value.
+- This is important when understanding late binding.
+
+42\. `__closure__`**&#x20;exposes closure cells.**
+
+- It provides access to the cells containing captured variables.
+- `cell_contents` allows inspection of the contained object.
+
+43\. **Lambda is a function expression, not a separate type of callable mechanism.**
+
+- It creates a function object.
+- It is restricted to a single expression.
+- It can access variables from an enclosing scope.
+
+44\. **Functions can be passed as arguments to other functions.**
+
+- This is possible because functions are first-class objects.
+- Examples include `sorted(key=...)`, `map()`, `filter()` and callback functions.
+
+## **9. Docstrings and annotations**
+
+45\. **Docstrings are stored in&#x20;**`__doc__`**.**
+
+- The first string expression in a function body becomes its docstring.
+- Documentation tools and `help()` can retrieve it.
+
+46\. **Function annotations are metadata, not automatic type enforcement.**
+
+- Parameter and return annotations are stored in `__annotations__`.
+- Python does not automatically reject values that do not match the annotated types.
+
+47\. **Annotations and default values are separate concepts.**
+
+- An annotation describes intended type information.
+- A default value determines what is used when an argument is omitted.
+
+## **10. Function coding practices and maintainability**
+
+48\. **Functions should follow single-responsibility principles.**
+
+- A function should ideally perform one clearly defined task.
+- This improves testing, debugging and maintainability.
+
+49\. **Avoid unnecessary side effects.**
+
+- Functions that modify global variables or shared mutable objects can make debugging difficult.
+- Prefer explicit inputs and return values where practical.
+
+50\. **Use docstrings to document behaviour and side effects.**
+
+- Document purpose, parameters, return values, exceptions and important side effects.
+
+51\. **Follow PEP 8 and PEP 257 conventions.**
+
+- Four-space indentation.
+- Descriptive `lowercase_with_underscores` function names.
+- Clear spacing and readable function structure.
+- Consistent docstrings.
+
+## **11. Most important practical inspection commands**
+
+These are the commands worth keeping in your IPython revision notebook.
+
+| Command                     | What it helps inspect                |
+| --------------------------- | ------------------------------------ |
+| `type(func)`                | Function object's type               |
+| `id(func)`                  | Object identity                      |
+| `callable(func)`            | Whether it is callable               |
+| `dir(func)`                 | Available attributes                 |
+| `func.__code__`             | Code object                          |
+| `func.__defaults__`         | Positional defaults                  |
+| `func.__kwdefaults__`       | Keyword-only defaults                |
+| `func.__globals__`          | Global namespace                     |
+| `func.__closure__`          | Closure cells                        |
+| `func.__annotations__`      | Annotations                          |
+| `func.__doc__`              | Documentation                        |
+| `func.__code__.co_varnames` | Local and parameter names            |
+| `func.__code__.co_argcount` | Positional parameter count           |
+| `func.__code__.co_freevars` | Names captured from enclosing scopes |
+| `func.__code__.co_consts`   | Constants used by the code object    |
+| `dis.dis(func)`             | Disassembled bytecode                |
+
+
+Highest priority revision
+
+1. Function names are references to function objects.
+2. `def` creates a function object; it does not execute the function body.
+3. Function objects contain references to code objects and execution-related metadata.
+4. Every invocation has its own local execution state.
+5. Python uses call by object sharing, not automatic object copying.
+6. Mutation affects a shared mutable object; reassignment changes only a local binding.
+7. Every normally completed function call returns a value, even if it is `None`.
+8. Multiple return values are packed into a tuple.
+9. Python follows LEGB for name resolution.
+10. Local variable classification is determined by assignments in the function body.
+11. Default arguments are evaluated once at definition time.
+12. Mutable default arguments can preserve state across calls.
+13. `*args` collects into a tuple; `**kwargs` collects into a dictionary.
+14. `/` defines positional-only parameters; `*` introduces keyword-only parameters.
+15. Closures retain access to enclosing variables through closure cells.
+
+**understanding:** You should be able to explain not only what each feature does, but also what object is created, which reference is shared, where the value is stored, when execution happens and why Python behaves that way.
+
+These are the notes I would keep. Basic definitions and simple syntax examples are intentionally excluded.

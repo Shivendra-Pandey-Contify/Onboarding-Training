@@ -109,4 +109,504 @@ In [179]: def multiply(x, y):
      ...: multiply(10, 20)
 Out[179]: 200
 
-In [180]: 
+In [180]: count = 10
+     ...: 
+     ...: def update():
+     ...:     count = 20
+     ...: 
+     ...: update()
+     ...: 
+     ...: print(count)
+10
+
+In [181]: count = 10
+     ...: 
+     ...: def update():
+     ...:     global count
+     ...:     count = 20
+     ...: 
+     ...: update()
+     ...: 
+     ...: print(count)
+20
+
+In [182]: def outer():
+     ...:     count = 10
+     ...: 
+     ...:     def inner():
+     ...:         nonlocal count
+     ...:         count = 20
+     ...: 
+     ...:     inner()
+     ...:     print(count)
+     ...: 
+     ...: outer()
+20
+
+In [183]: x = 10
+     ...: 
+     ...: def test():
+     ...:     print(x)
+     ...:     x = 20
+     ...: 
+     ...: test()
+---------------------------------------------------------------------------
+UnboundLocalError                         Traceback (most recent call last)
+Cell In[183], line 7
+      4     print(x)
+      5     x = 20
+----> 7 test()
+
+Cell In[183], line 4, in test()
+      3 def test():
+----> 4     print(x)
+      5     x = 20
+
+UnboundLocalError: cannot access local variable 'x' where it is not associated with a value
+
+In [184]: x = 10
+     ...: 
+     ...: def test():
+     ...:     print(x)
+     ...: 
+     ...: 
+     ...: test()
+10
+
+In [185]: name="Python"
+
+In [186]: def test():
+     ...:     age=20
+     ...:     print(locals())
+     ...:     print("names",globals())
+     ...: 
+
+In [187]: test()
+{'age': 20}
+names {'__name__': '__main__', '__doc__': 'Automatically created module for IPython interactive environment', '__package__': None, '__loader__': None, '__spec__': None, '__builtin__': <module 'builtins' (built-in)>, '__builtins__': <module 'builtins' (built-in)>, '_ih': ['', 'text="Hello"', "get_ipython().run_line_magic('clear', '')", 'encoded=text.encode("utf-8")', 'encoded', 'type(encoded)', 'list(encoded)', 'text2=encoded.decode("utf-8")', 'text2', 'import os', 'os.getcwd()', 'os.listdir()', 'os.chdir("/Users/shivendrapandey/Desktop/python-practe")', 'os.chdir("/Users/shivendrapandey/Desktop")', 'os.getcwd()', 'from pathlib import Path', 'home=Path.home()', 'home', 'cwd=Path.cwd()', 'cwd', 'os.chdir("/Users/shivendrapandey/Desktop/python-practice")', 'cwd', 'cwd=Path.cwd()', 'cwd', 'path = Path("documents/employees.txt")', 'file_path = home / "Desktop" / "employees.txt"', 'file_path', 'path.is_absolute()', 'absolute_path=home/path', 'absolute_path.is_absolute()', 'path = Path.home() / "Desktop" / "employees.txt"\n\n# Complete file name\npath.name\n# \'employees.txt\'\n\n# File name without extension\npath.stem\n# \'employees\'\n\n# File extension\npath.suffix\n# \'.txt\'\n\n# Parent directory\npath.parent\n# PosixPath(\'/Users/your_username/Desktop\')\n\n# Root/anchor\npath.anchor\n# \'/\'\n\n# All parent directories\nlist(path.parents)\n\n# Check existence\npath.exists()\n\n# Check whether it is a file\npath.is_file()\n\n# Check whether it is a directory\npath.is_dir()\n\n# Absolute path\npath.is_absolute()', 'path = Path.home() / "Desktop" / "employees.txt"', 'path.name', 'path.stem', 'path.suffix', 'path.parent', 'path.anchor', 'list(path.parents)', 'path.exists()', 'path.is_file()', 'base= Path.home() / "Desktop" / "file-handling-lab"', 'base.mkdir(parents=True, exist_ok=True)', 'documents=base / "documents"', 'images= base / "images"', 'backup= base / "backup"', 'documents.mkdir(exist_ok=True)\nimages.mkdir(exist_ok=True)\nbackup.mkdir(exist_ok=True)', 'file1= documents / "employees.txt"', 'file1.touch()', 'file2= documents / "students.txt"', 'file2.touch()', 'file3 = documents / "notes.txt"', 'file3.touch()', 'base.exists()', 'base.is_dir()', 'list(base.iterdir())', '# Only files\nfor item in base.iterdir():\n    if item.is_file():\n        print(item.name)', 'for item in base.iterdir():\n    if item.is_dir():\n        print(item.name)', 'for item in documents.iterdir():\n    print(item.name)', 'list(base.rglob(".txt"))', 'list(base.rglob("*.txt"))', 'files = [\n    base / "report1.txt",\n    base / "report2.txt",\n    base / "program1.py",\n    base / "program2.py",\n    documents / "employee_report.txt",\n    backup / "old_report.txt"\n]\n\nfor path in files:\n    path.touch()', 'list(base.glob("*.txt"))', 'list(base.glob("*.py"))', 'list(base.glob("*report*"))', '# All text files including subdirectories\nlist(base.rglob("*.txt"))', '# All Python files recursively\nlist(base.rglob("*.py"))', 'source = base / "report1.txt"\ndestination = documents / "report1.txt"\n\nsource.replace(destination)', 'old_path = documents / "report1.txt"\nnew_path = documents / "monthly_report.txt"\n\nold_path.rename(new_path)', 'import shutil\n\nsource = documents / "monthly_report.txt"\ndestination = backup / "monthly_report.txt"\n\nshutil.copy2(source, destination)', 'file_path = backup / "monthly_report.txt"\n\nfile_path.unlink()\n\nfile_path.exists()\n# False', 'empty_folder = base / "empty_folder"', 'empty_folder.mkdir(exist_ok=true)', 'empty_folder.mkdir(exist_ok=True)', 'empty_folder.rmdir()', 'employees= documents / "employees.txt"', 'employees', 'with employees.open(mode="w", encoding="utf-8") as file:\n    file.write("Shiv\\n")\n    file.write("Rahul\\n")\n    file.write("Amit\\n")', 'with employees.open(mode="r", encoding="utf-8") as file:\n    data = file.read()\nprint(data)', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', 'print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())\n    print(file.readline())\n    print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    for line in file:\n        print(line.strip())', 'file_path = documents / "notes.txt"\n\n# Write data\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.write("Learning Python File Handling")', 'file', 'type(file)', 'with file_path.open(mode="w", encoding="utf-8") as file:\n    result = file.write("Hello")\n\nresult\n# 5', 'with file_path.open(mode="a", encoding="utf-8") as file:\n    file.write("\\nLearning Django")', 'lines = [\n    "Python\\n",\n    "Django\\n",\n    "SQL\\n"\n]\n\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.writelines(lines)', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.closed)', 'print(file.closed)', 'with employees.open(mode="r", encoding="utf-8") as file:\n     print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())', 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())\n    # 4', 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.read(4))\n    # Shiv\n\n    file.seek(0)\n\n    print(file.read(4))\n    # Shiv', 'import csv', 'employees_data = [\n    ["name", "department", "salary"],\n    ["Rahul", "Engineering", 75000],\n    ["Amit", "Sales", 65000],\n    ["Priya", "Operations", 70000]\n]', 'csv_file= base /"employees.csv"', 'with csv_file.open(mode="w",encoding="utf-8",newline="") as file:\n    writer=csv.writer(file)\n    writer.writerows(employees_data) ', 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.reader(file)\n\n    for row in reader:\n        print(row)', 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.DictReader(file)\n\n    print(reader.fieldnames)\n\n    for row in reader:\n        print(row)', 'people = [\n    {"name": "Veronica", "age": 29},\n    {"name": "Audrey", "age": 32},\n    {"name": "Sam", "age": 24}\n]', 'people_file = base / "people.csv"\n\nwith people_file.open("w", encoding="utf-8", newline="") as file:\n\n    writer = csv.DictWriter(\n        file,\n        fieldnames=["name", "age"]\n    )\n\n    # Write column headers\n    writer.writeheader()\n\n    # Write records\n    writer.writerows(people)', "get_ipython().run_line_magic('clear', '')", '"A" < "a"\n"a" < "b"\n"apple" < "apricot"\n"abc" < "abcd"', 'A" < "a"', '"A" < "a"', '"a" < "b"', 'def check():\n    print("Function executed")\n    return True\n\nFalse and check()\n# No output\n\nTrue or check()\n# No output\n\nTrue and check()\n# Function executed\n# True', 'print(10 and 20)', 'print(0 and 20)', 'print(10 or 20)', 'print(0 or 20)', 'if "hello":\n    print("Executed")', 'if []:\n    print("Executed")', 'class Demo:\n    def __len__(self):\n        return 0\n\nobj = Demo()\n\nbool(obj)', 'users = []\n\nif users:\n    print("Users available")\nelse:\n    print("No users available")', 'status_code = 404\n\nmatch status_code:\n    case 200:\n        print("Success")\n    case 404:\n        print("Not found")\n    case 500:\n        print("Server error")\n    case _:\n        print("Unknown status")', 'match status_code:\n    case 200 | 201:\n        print("Successful response")\n    case _:\n        print("Other response")', '10 and 0', '0 and 10', '20 and 10', '0 and 0', '0 or 0', 'for char in "Python":\n    print(char)\n\nfor item in (10, 20, 30):\n    print(item)\n\nfor num in {1, 2, 3}:\n    print(num)', 'num=[10,20,30,40]', 'iterator=iter(num)', 'interator.next()', 'next(iterator)', 'next(iterator)', 'next(iterator)', 'type(num)', 'type(iterator)', 'dir(iterator)', 'class Count:\n    def __init__(self, limit):\n        self.limit = limit\n        self.current = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current < self.limit:\n            self.current += 1\n            return self.current\n\n        raise StopIteration\n\n\nobj = Count(3)\n\nfor value in obj:\n    print(value)', 'list(range(5))', 'list(range(2,7))', 'list(range(0,9,2))', 'list(range(1, 5))', 'list(range(5, 5))', 'list(range(10, 0))', 'list(range(10, 0, -1))', 'list(range(1, 10, 0))', 'for i in range(3):\n    print(i)\nelse:\n    print("Loop completed")', 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', 'name=["Shiv","Rajat","Pandey"]', 'for index, value in enumerate(num):\n    print(index" : "value) ', 'for index, value in enumerate(num):\n    print(index+" : "+value)', 'for index, value in enumerate(num):\n    print(index,value)', 'for index, value in enumerate(name):\n    print(index,value)', 'for index, value in enumerate(name,start=1):\n    print(index,value)', 'marks=[99,98,97]', 'for index, value in zip(marks,name):\n    print(index,value)', 'employee = {\n    "name": "Amit",\n    "age": 25,\n    "salary": 50000\n}', 'for key in employee:\n    print(key)', 'for value in employee.values():\n    print(value)', 'for value in employee.items():\n    print(value)', "get_ipython().run_line_magic('clear', '')", 'def greet():\n    print("Hello")\n\nprint(greet)\nprint(type(greet))\nprint(callable(greet))\nprint(id(greet))', 'def greet():\n    print("Hello")\n\nnew_greet = greet', 'new_greet is greet', 'del greet', 'new_greet()', 'def multiply(x, y):\n    """Return the product of two numbers."""\n    result = x * y\n    return result', 'multiply.__name__()', 'multiply.__name__', 'multiply.__doc__', 'multiply.__module__', 'multiply.__defaults__', 'multiply.__code__', 'multiply.__code__.co_name\nmultiply.__code__.co_varnames\nmultiply.__code__.co_argcount\nmultiply.__code__.co_consts\nmultiply.__code__.co_nlocals', 'multiply.__code__.co_consts', 'multiply.__code__.co_argcount', 'multiply.__code__.co_varnames', 'multiply.__code__.co_name', 'def modify(items):\n    items.append(40)\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', 'def modify(items):\n    items = [100, 200]\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', 'def change(x):\n    x = x + 10\n\nnumber = 5\n\nchange(number)\n\nprint(number)', 'def multiply(x, y):\n    return x * y\n\nmultiply(10, 20)', 'count = 10\n\ndef update():\n    count = 20\n\nupdate()\n\nprint(count)', 'count = 10\n\ndef update():\n    global count\n    count = 20\n\nupdate()\n\nprint(count)', 'def outer():\n    count = 10\n\n    def inner():\n        nonlocal count\n        count = 20\n\n    inner()\n    print(count)\n\nouter()', 'x = 10\n\ndef test():\n    print(x)\n    x = 20\n\ntest()', 'x = 10\n\ndef test():\n    print(x)\n\n\ntest()', 'name="Python"', 'def test():\n    age=20\n    print(locals())\n    print("names",globals())', 'test()'], '_oh': {4: b'Hello', 5: <class 'bytes'>, 6: [72, 101, 108, 108, 111], 8: 'Hello', 10: '/Users/shivendrapandey/Desktop/python-practice', 11: ['.venv', '.python-version'], 14: '/Users/shivendrapandey/Desktop', 17: PosixPath('/Users/shivendrapandey'), 19: PosixPath('/Users/shivendrapandey/Desktop'), 21: PosixPath('/Users/shivendrapandey/Desktop'), 23: PosixPath('/Users/shivendrapandey/Desktop/python-practice'), 26: PosixPath('/Users/shivendrapandey/Desktop/employees.txt'), 27: False, 29: True, 30: True, 32: 'employees.txt', 33: 'employees', 34: '.txt', 35: PosixPath('/Users/shivendrapandey/Desktop'), 36: '/', 37: [PosixPath('/Users/shivendrapandey/Desktop'), PosixPath('/Users/shivendrapandey'), PosixPath('/Users'), PosixPath('/')], 38: False, 39: False, 52: True, 53: True, 54: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/.DS_Store'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/images'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup')], 58: [], 59: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt')], 61: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], 62: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], 63: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], 64: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employee_report.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt')], 65: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], 66: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/report1.txt'), 67: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt'), 68: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/monthly_report.txt'), 69: False, 75: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), 84: <_io.TextIOWrapper name='/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt' mode='w' encoding='utf-8'>, 85: <class '_io.TextIOWrapper'>, 86: 5, 104: True, 106: True, 107: True, 108: True, 115: False, 119: 0, 120: 0, 121: 10, 122: 0, 123: 0, 128: 10, 129: 20, 130: 30, 131: <class 'list'>, 132: <class 'list_iterator'>, 133: ['__class__', '__delattr__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__iter__', '__le__', '__length_hint__', '__lt__', '__ne__', '__new__', '__next__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__setstate__', '__sizeof__', '__str__', '__subclasshook__'], 135: [0, 1, 2, 3, 4], 136: [2, 3, 4, 5, 6], 137: [0, 2, 4, 6, 8], 138: [1, 2, 3, 4], 139: [], 140: [], 141: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], 161: True, 166: 'multiply', 167: 'Return the product of two numbers.', 168: '__main__', 170: <code object multiply at 0x106d24d50, file "<ipython-input-164-87c9ccb82ae6>", line 1>, 171: 3, 172: ('Return the product of two numbers.',), 173: 2, 174: ('x', 'y', 'result'), 175: 'multiply', 179: 200}, '_dh': [PosixPath('/Users/shivendrapandey/Desktop/python-practice')], 'In': ['', 'text="Hello"', "get_ipython().run_line_magic('clear', '')", 'encoded=text.encode("utf-8")', 'encoded', 'type(encoded)', 'list(encoded)', 'text2=encoded.decode("utf-8")', 'text2', 'import os', 'os.getcwd()', 'os.listdir()', 'os.chdir("/Users/shivendrapandey/Desktop/python-practe")', 'os.chdir("/Users/shivendrapandey/Desktop")', 'os.getcwd()', 'from pathlib import Path', 'home=Path.home()', 'home', 'cwd=Path.cwd()', 'cwd', 'os.chdir("/Users/shivendrapandey/Desktop/python-practice")', 'cwd', 'cwd=Path.cwd()', 'cwd', 'path = Path("documents/employees.txt")', 'file_path = home / "Desktop" / "employees.txt"', 'file_path', 'path.is_absolute()', 'absolute_path=home/path', 'absolute_path.is_absolute()', 'path = Path.home() / "Desktop" / "employees.txt"\n\n# Complete file name\npath.name\n# \'employees.txt\'\n\n# File name without extension\npath.stem\n# \'employees\'\n\n# File extension\npath.suffix\n# \'.txt\'\n\n# Parent directory\npath.parent\n# PosixPath(\'/Users/your_username/Desktop\')\n\n# Root/anchor\npath.anchor\n# \'/\'\n\n# All parent directories\nlist(path.parents)\n\n# Check existence\npath.exists()\n\n# Check whether it is a file\npath.is_file()\n\n# Check whether it is a directory\npath.is_dir()\n\n# Absolute path\npath.is_absolute()', 'path = Path.home() / "Desktop" / "employees.txt"', 'path.name', 'path.stem', 'path.suffix', 'path.parent', 'path.anchor', 'list(path.parents)', 'path.exists()', 'path.is_file()', 'base= Path.home() / "Desktop" / "file-handling-lab"', 'base.mkdir(parents=True, exist_ok=True)', 'documents=base / "documents"', 'images= base / "images"', 'backup= base / "backup"', 'documents.mkdir(exist_ok=True)\nimages.mkdir(exist_ok=True)\nbackup.mkdir(exist_ok=True)', 'file1= documents / "employees.txt"', 'file1.touch()', 'file2= documents / "students.txt"', 'file2.touch()', 'file3 = documents / "notes.txt"', 'file3.touch()', 'base.exists()', 'base.is_dir()', 'list(base.iterdir())', '# Only files\nfor item in base.iterdir():\n    if item.is_file():\n        print(item.name)', 'for item in base.iterdir():\n    if item.is_dir():\n        print(item.name)', 'for item in documents.iterdir():\n    print(item.name)', 'list(base.rglob(".txt"))', 'list(base.rglob("*.txt"))', 'files = [\n    base / "report1.txt",\n    base / "report2.txt",\n    base / "program1.py",\n    base / "program2.py",\n    documents / "employee_report.txt",\n    backup / "old_report.txt"\n]\n\nfor path in files:\n    path.touch()', 'list(base.glob("*.txt"))', 'list(base.glob("*.py"))', 'list(base.glob("*report*"))', '# All text files including subdirectories\nlist(base.rglob("*.txt"))', '# All Python files recursively\nlist(base.rglob("*.py"))', 'source = base / "report1.txt"\ndestination = documents / "report1.txt"\n\nsource.replace(destination)', 'old_path = documents / "report1.txt"\nnew_path = documents / "monthly_report.txt"\n\nold_path.rename(new_path)', 'import shutil\n\nsource = documents / "monthly_report.txt"\ndestination = backup / "monthly_report.txt"\n\nshutil.copy2(source, destination)', 'file_path = backup / "monthly_report.txt"\n\nfile_path.unlink()\n\nfile_path.exists()\n# False', 'empty_folder = base / "empty_folder"', 'empty_folder.mkdir(exist_ok=true)', 'empty_folder.mkdir(exist_ok=True)', 'empty_folder.rmdir()', 'employees= documents / "employees.txt"', 'employees', 'with employees.open(mode="w", encoding="utf-8") as file:\n    file.write("Shiv\\n")\n    file.write("Rahul\\n")\n    file.write("Amit\\n")', 'with employees.open(mode="r", encoding="utf-8") as file:\n    data = file.read()\nprint(data)', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', 'print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())\n    print(file.readline())\n    print(file.readline())', 'with employees.open(mode="r", encoding="utf-8") as file:\n    for line in file:\n        print(line.strip())', 'file_path = documents / "notes.txt"\n\n# Write data\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.write("Learning Python File Handling")', 'file', 'type(file)', 'with file_path.open(mode="w", encoding="utf-8") as file:\n    result = file.write("Hello")\n\nresult\n# 5', 'with file_path.open(mode="a", encoding="utf-8") as file:\n    file.write("\\nLearning Django")', 'lines = [\n    "Python\\n",\n    "Django\\n",\n    "SQL\\n"\n]\n\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.writelines(lines)', 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.closed)', 'print(file.closed)', 'with employees.open(mode="r", encoding="utf-8") as file:\n     print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())', 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())\n    # 4', 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.read(4))\n    # Shiv\n\n    file.seek(0)\n\n    print(file.read(4))\n    # Shiv', 'import csv', 'employees_data = [\n    ["name", "department", "salary"],\n    ["Rahul", "Engineering", 75000],\n    ["Amit", "Sales", 65000],\n    ["Priya", "Operations", 70000]\n]', 'csv_file= base /"employees.csv"', 'with csv_file.open(mode="w",encoding="utf-8",newline="") as file:\n    writer=csv.writer(file)\n    writer.writerows(employees_data) ', 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.reader(file)\n\n    for row in reader:\n        print(row)', 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.DictReader(file)\n\n    print(reader.fieldnames)\n\n    for row in reader:\n        print(row)', 'people = [\n    {"name": "Veronica", "age": 29},\n    {"name": "Audrey", "age": 32},\n    {"name": "Sam", "age": 24}\n]', 'people_file = base / "people.csv"\n\nwith people_file.open("w", encoding="utf-8", newline="") as file:\n\n    writer = csv.DictWriter(\n        file,\n        fieldnames=["name", "age"]\n    )\n\n    # Write column headers\n    writer.writeheader()\n\n    # Write records\n    writer.writerows(people)', "get_ipython().run_line_magic('clear', '')", '"A" < "a"\n"a" < "b"\n"apple" < "apricot"\n"abc" < "abcd"', 'A" < "a"', '"A" < "a"', '"a" < "b"', 'def check():\n    print("Function executed")\n    return True\n\nFalse and check()\n# No output\n\nTrue or check()\n# No output\n\nTrue and check()\n# Function executed\n# True', 'print(10 and 20)', 'print(0 and 20)', 'print(10 or 20)', 'print(0 or 20)', 'if "hello":\n    print("Executed")', 'if []:\n    print("Executed")', 'class Demo:\n    def __len__(self):\n        return 0\n\nobj = Demo()\n\nbool(obj)', 'users = []\n\nif users:\n    print("Users available")\nelse:\n    print("No users available")', 'status_code = 404\n\nmatch status_code:\n    case 200:\n        print("Success")\n    case 404:\n        print("Not found")\n    case 500:\n        print("Server error")\n    case _:\n        print("Unknown status")', 'match status_code:\n    case 200 | 201:\n        print("Successful response")\n    case _:\n        print("Other response")', '10 and 0', '0 and 10', '20 and 10', '0 and 0', '0 or 0', 'for char in "Python":\n    print(char)\n\nfor item in (10, 20, 30):\n    print(item)\n\nfor num in {1, 2, 3}:\n    print(num)', 'num=[10,20,30,40]', 'iterator=iter(num)', 'interator.next()', 'next(iterator)', 'next(iterator)', 'next(iterator)', 'type(num)', 'type(iterator)', 'dir(iterator)', 'class Count:\n    def __init__(self, limit):\n        self.limit = limit\n        self.current = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current < self.limit:\n            self.current += 1\n            return self.current\n\n        raise StopIteration\n\n\nobj = Count(3)\n\nfor value in obj:\n    print(value)', 'list(range(5))', 'list(range(2,7))', 'list(range(0,9,2))', 'list(range(1, 5))', 'list(range(5, 5))', 'list(range(10, 0))', 'list(range(10, 0, -1))', 'list(range(1, 10, 0))', 'for i in range(3):\n    print(i)\nelse:\n    print("Loop completed")', 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', 'name=["Shiv","Rajat","Pandey"]', 'for index, value in enumerate(num):\n    print(index" : "value) ', 'for index, value in enumerate(num):\n    print(index+" : "+value)', 'for index, value in enumerate(num):\n    print(index,value)', 'for index, value in enumerate(name):\n    print(index,value)', 'for index, value in enumerate(name,start=1):\n    print(index,value)', 'marks=[99,98,97]', 'for index, value in zip(marks,name):\n    print(index,value)', 'employee = {\n    "name": "Amit",\n    "age": 25,\n    "salary": 50000\n}', 'for key in employee:\n    print(key)', 'for value in employee.values():\n    print(value)', 'for value in employee.items():\n    print(value)', "get_ipython().run_line_magic('clear', '')", 'def greet():\n    print("Hello")\n\nprint(greet)\nprint(type(greet))\nprint(callable(greet))\nprint(id(greet))', 'def greet():\n    print("Hello")\n\nnew_greet = greet', 'new_greet is greet', 'del greet', 'new_greet()', 'def multiply(x, y):\n    """Return the product of two numbers."""\n    result = x * y\n    return result', 'multiply.__name__()', 'multiply.__name__', 'multiply.__doc__', 'multiply.__module__', 'multiply.__defaults__', 'multiply.__code__', 'multiply.__code__.co_name\nmultiply.__code__.co_varnames\nmultiply.__code__.co_argcount\nmultiply.__code__.co_consts\nmultiply.__code__.co_nlocals', 'multiply.__code__.co_consts', 'multiply.__code__.co_argcount', 'multiply.__code__.co_varnames', 'multiply.__code__.co_name', 'def modify(items):\n    items.append(40)\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', 'def modify(items):\n    items = [100, 200]\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', 'def change(x):\n    x = x + 10\n\nnumber = 5\n\nchange(number)\n\nprint(number)', 'def multiply(x, y):\n    return x * y\n\nmultiply(10, 20)', 'count = 10\n\ndef update():\n    count = 20\n\nupdate()\n\nprint(count)', 'count = 10\n\ndef update():\n    global count\n    count = 20\n\nupdate()\n\nprint(count)', 'def outer():\n    count = 10\n\n    def inner():\n        nonlocal count\n        count = 20\n\n    inner()\n    print(count)\n\nouter()', 'x = 10\n\ndef test():\n    print(x)\n    x = 20\n\ntest()', 'x = 10\n\ndef test():\n    print(x)\n\n\ntest()', 'name="Python"', 'def test():\n    age=20\n    print(locals())\n    print("names",globals())', 'test()'], 'Out': {4: b'Hello', 5: <class 'bytes'>, 6: [72, 101, 108, 108, 111], 8: 'Hello', 10: '/Users/shivendrapandey/Desktop/python-practice', 11: ['.venv', '.python-version'], 14: '/Users/shivendrapandey/Desktop', 17: PosixPath('/Users/shivendrapandey'), 19: PosixPath('/Users/shivendrapandey/Desktop'), 21: PosixPath('/Users/shivendrapandey/Desktop'), 23: PosixPath('/Users/shivendrapandey/Desktop/python-practice'), 26: PosixPath('/Users/shivendrapandey/Desktop/employees.txt'), 27: False, 29: True, 30: True, 32: 'employees.txt', 33: 'employees', 34: '.txt', 35: PosixPath('/Users/shivendrapandey/Desktop'), 36: '/', 37: [PosixPath('/Users/shivendrapandey/Desktop'), PosixPath('/Users/shivendrapandey'), PosixPath('/Users'), PosixPath('/')], 38: False, 39: False, 52: True, 53: True, 54: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/.DS_Store'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/images'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup')], 58: [], 59: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt')], 61: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], 62: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], 63: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], 64: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employee_report.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt')], 65: [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], 66: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/report1.txt'), 67: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt'), 68: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/monthly_report.txt'), 69: False, 75: PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), 84: <_io.TextIOWrapper name='/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt' mode='w' encoding='utf-8'>, 85: <class '_io.TextIOWrapper'>, 86: 5, 104: True, 106: True, 107: True, 108: True, 115: False, 119: 0, 120: 0, 121: 10, 122: 0, 123: 0, 128: 10, 129: 20, 130: 30, 131: <class 'list'>, 132: <class 'list_iterator'>, 133: ['__class__', '__delattr__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__iter__', '__le__', '__length_hint__', '__lt__', '__ne__', '__new__', '__next__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__setstate__', '__sizeof__', '__str__', '__subclasshook__'], 135: [0, 1, 2, 3, 4], 136: [2, 3, 4, 5, 6], 137: [0, 2, 4, 6, 8], 138: [1, 2, 3, 4], 139: [], 140: [], 141: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], 161: True, 166: 'multiply', 167: 'Return the product of two numbers.', 168: '__main__', 170: <code object multiply at 0x106d24d50, file "<ipython-input-164-87c9ccb82ae6>", line 1>, 171: 3, 172: ('Return the product of two numbers.',), 173: 2, 174: ('x', 'y', 'result'), 175: 'multiply', 179: 200}, 'get_ipython': <bound method InteractiveShell.get_ipython of <IPython.terminal.interactiveshell.TerminalInteractiveShell object at 0x102bac6e0>>, 'exit': <IPython.core.autocall.ExitAutocall object at 0x102bae510>, 'quit': <IPython.core.autocall.ExitAutocall object at 0x102bae510>, 'open': <function open at 0x102203740>, '_': 200, '__': 'multiply', '___': ('x', 'y', 'result'), '_i': 'def test():\n    age=20\n    print(locals())\n    print("names",globals())', '_ii': 'name="Python"', '_iii': 'x = 10\n\ndef test():\n    print(x)\n   \n\ntest()', '_i1': 'text="Hello"', 'text': 'Hello', '_i2': 'clear', '_exit_code': 0, '_i3': 'encoded=text.encode("utf-8")', 'encoded': b'Hello', '_i4': 'encoded', '_4': b'Hello', '_i5': 'type(encoded)', '_5': <class 'bytes'>, '_i6': 'list(encoded)', '_6': [72, 101, 108, 108, 111], '_i7': 'text2=encoded.decode("utf-8")', 'text2': 'Hello', '_i8': 'text2', '_8': 'Hello', '_i9': 'import os', 'os': <module 'os' (frozen)>, '_i10': 'os.getcwd()', '_10': '/Users/shivendrapandey/Desktop/python-practice', '_i11': 'os.listdir()', '_11': ['.venv', '.python-version'], '_i12': 'os.chdir("/Users/shivendrapandey/Desktop/python-practe")', '_i13': 'os.chdir("/Users/shivendrapandey/Desktop")', '_i14': 'os.getcwd()', '_14': '/Users/shivendrapandey/Desktop', '_i15': 'from pathlib import Path', 'Path': <class 'pathlib._local.Path'>, '_i16': 'home=Path.home()', 'home': PosixPath('/Users/shivendrapandey'), '_i17': 'home', '_17': PosixPath('/Users/shivendrapandey'), '_i18': 'cwd=Path.cwd()', 'cwd': PosixPath('/Users/shivendrapandey/Desktop/python-practice'), '_i19': 'cwd', '_19': PosixPath('/Users/shivendrapandey/Desktop'), '_i20': 'os.chdir("/Users/shivendrapandey/Desktop/python-practice")', '_i21': 'cwd', '_21': PosixPath('/Users/shivendrapandey/Desktop'), '_i22': 'cwd=Path.cwd()', '_i23': 'cwd', '_23': PosixPath('/Users/shivendrapandey/Desktop/python-practice'), '_i24': 'path = Path("documents/employees.txt")', 'path': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt'), '_i25': 'file_path = home / "Desktop" / "employees.txt"', 'file_path': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), '_i26': 'file_path', '_26': PosixPath('/Users/shivendrapandey/Desktop/employees.txt'), '_i27': 'path.is_absolute()', '_27': False, '_i28': 'absolute_path=home/path', 'absolute_path': PosixPath('/Users/shivendrapandey/documents/employees.txt'), '_i29': 'absolute_path.is_absolute()', '_29': True, '_i30': 'path = Path.home() / "Desktop" / "employees.txt"\n\n# Complete file name\npath.name\n# \'employees.txt\'\n\n# File name without extension\npath.stem\n# \'employees\'\n\n# File extension\npath.suffix\n# \'.txt\'\n\n# Parent directory\npath.parent\n# PosixPath(\'/Users/your_username/Desktop\')\n\n# Root/anchor\npath.anchor\n# \'/\'\n\n# All parent directories\nlist(path.parents)\n\n# Check existence\npath.exists()\n\n# Check whether it is a file\npath.is_file()\n\n# Check whether it is a directory\npath.is_dir()\n\n# Absolute path\npath.is_absolute()', '_30': True, '_i31': 'path = Path.home() / "Desktop" / "employees.txt"', '_i32': 'path.name', '_32': 'employees.txt', '_i33': 'path.stem', '_33': 'employees', '_i34': 'path.suffix', '_34': '.txt', '_i35': 'path.parent', '_35': PosixPath('/Users/shivendrapandey/Desktop'), '_i36': 'path.anchor', '_36': '/', '_i37': 'list(path.parents)', '_37': [PosixPath('/Users/shivendrapandey/Desktop'), PosixPath('/Users/shivendrapandey'), PosixPath('/Users'), PosixPath('/')], '_i38': 'path.exists()', '_38': False, '_i39': 'path.is_file()', '_39': False, '_i40': 'base= Path.home() / "Desktop" / "file-handling-lab"', 'base': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab'), '_i41': 'base.mkdir(parents=True, exist_ok=True)', '_i42': 'documents=base / "documents"', 'documents': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents'), '_i43': 'images= base / "images"', 'images': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/images'), '_i44': 'backup= base / "backup"', 'backup': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup'), '_i45': 'documents.mkdir(exist_ok=True)\nimages.mkdir(exist_ok=True)\nbackup.mkdir(exist_ok=True)', '_i46': 'file1= documents / "employees.txt"', 'file1': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), '_i47': 'file1.touch()', '_i48': 'file2= documents / "students.txt"', 'file2': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt'), '_i49': 'file2.touch()', '_i50': 'file3 = documents / "notes.txt"', 'file3': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), '_i51': 'file3.touch()', '_i52': 'base.exists()', '_52': True, '_i53': 'base.is_dir()', '_53': True, '_i54': 'list(base.iterdir())', '_54': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/.DS_Store'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/images'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup')], '_i55': '# Only files\nfor item in base.iterdir():\n    if item.is_file():\n        print(item.name)', 'item': 30, '_i56': 'for item in base.iterdir():\n    if item.is_dir():\n        print(item.name)', '_i57': 'for item in documents.iterdir():\n    print(item.name)', '_i58': 'list(base.rglob(".txt"))', '_58': [], '_i59': 'list(base.rglob("*.txt"))', '_59': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt')], '_i60': 'files = [\n    base / "report1.txt",\n    base / "report2.txt",\n    base / "program1.py",\n    base / "program2.py",\n    documents / "employee_report.txt",\n    backup / "old_report.txt"\n]\n\nfor path in files:\n    path.touch()', 'files': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employee_report.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt')], '_i61': 'list(base.glob("*.txt"))', '_61': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], '_i62': '\nlist(base.glob("*.py"))', '_62': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], '_i63': 'list(base.glob("*report*"))', '_63': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt')], '_i64': '# All text files including subdirectories\nlist(base.rglob("*.txt"))', '_64': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report1.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/report2.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/students.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employee_report.txt'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/old_report.txt')], '_i65': '# All Python files recursively\nlist(base.rglob("*.py"))', '_65': [PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program1.py'), PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/program2.py')], '_i66': 'source = base / "report1.txt"\ndestination = documents / "report1.txt"\n\nsource.replace(destination)', 'source': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt'), 'destination': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/monthly_report.txt'), '_66': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/report1.txt'), '_i67': 'old_path = documents / "report1.txt"\nnew_path = documents / "monthly_report.txt"\n\nold_path.rename(new_path)', 'old_path': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/report1.txt'), 'new_path': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt'), '_67': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/monthly_report.txt'), '_i68': 'import shutil\n\nsource = documents / "monthly_report.txt"\ndestination = backup / "monthly_report.txt"\n\nshutil.copy2(source, destination)', 'shutil': <module 'shutil' from '/opt/miniconda3/lib/python3.13/shutil.py'>, '_68': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/backup/monthly_report.txt'), '_i69': 'file_path = backup / "monthly_report.txt"\n\nfile_path.unlink()\n\nfile_path.exists()\n# False', '_69': False, '_i70': 'empty_folder = base / "empty_folder"', 'empty_folder': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/empty_folder'), '_i71': 'empty_folder.mkdir(exist_ok=true)', '_i72': 'empty_folder.mkdir(exist_ok=True)', '_i73': 'empty_folder.rmdir()', '_i74': 'employees= documents / "employees.txt"', 'employees': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), '_i75': 'employees', '_75': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/documents/employees.txt'), '_i76': 'with employees.open(mode="w", encoding="utf-8") as file:\n    file.write("Shiv\\n")\n    file.write("Rahul\\n")\n    file.write("Amit\\n")', 'file': <_io.TextIOWrapper name='/Users/shivendrapandey/Desktop/file-handling-lab/people.csv' mode='w' encoding='utf-8'>, '_i77': 'with employees.open(mode="r", encoding="utf-8") as file:\n    data = file.read()\nprint(data)', 'data': 'Shiv\nRahul\nAmit\n', '_i78': 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', '_i79': 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())', '_i80': 'print(file.readline())', '_i81': 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.readline())\n    print(file.readline())\n    print(file.readline())', '_i82': 'with employees.open(mode="r", encoding="utf-8") as file:\n    for line in file:\n        print(line.strip())\n ', 'line': 'Amit\n', '_i83': 'file_path = documents / "notes.txt"\n\n# Write data\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.write("Learning Python File Handling")', '_i84': 'file', '_84': <_io.TextIOWrapper name='/Users/shivendrapandey/Desktop/file-handling-lab/documents/notes.txt' mode='w' encoding='utf-8'>, '_i85': 'type(file)', '_85': <class '_io.TextIOWrapper'>, '_i86': 'with file_path.open(mode="w", encoding="utf-8") as file:\n    result = file.write("Hello")\n\nresult\n# 5', 'result': 5, '_86': 5, '_i87': 'with file_path.open(mode="a", encoding="utf-8") as file:\n    file.write("\\nLearning Django")', '_i88': 'lines = [\n    "Python\\n",\n    "Django\\n",\n    "SQL\\n"\n]\n\nwith file_path.open(mode="w", encoding="utf-8") as file:\n    file.writelines(lines)', 'lines': ['Python\n', 'Django\n', 'SQL\n'], '_i89': 'with employees.open(mode="r", encoding="utf-8") as file:\n    print(file.closed)', '_i90': 'print(file.closed)', '_i91': 'with employees.open(mode="r", encoding="utf-8") as file:\n     print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())', '_i93': 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.tell())\n    # 0\n\n    print(file.read(4))\n    # Shiv\n\n    print(file.tell())\n    # 4', '_i94': 'with employees.open(mode="r", encoding="utf-8") as file:\n\n    print(file.read(4))\n    # Shiv\n\n    file.seek(0)\n\n    print(file.read(4))\n    # Shiv', '_i95': 'import csv', 'csv': <module 'csv' from '/opt/miniconda3/lib/python3.13/csv.py'>, '_i96': 'employees_data = [\n    ["name", "department", "salary"],\n    ["Rahul", "Engineering", 75000],\n    ["Amit", "Sales", 65000],\n    ["Priya", "Operations", 70000]\n]', 'employees_data': [['name', 'department', 'salary'], ['Rahul', 'Engineering', 75000], ['Amit', 'Sales', 65000], ['Priya', 'Operations', 70000]], '_i97': 'csv_file= base /"employees.csv"', 'csv_file': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/employees.csv'), '_i98': 'with csv_file.open(mode="w",encoding="utf-8",newline="") as file:\n    writer=csv.writer(file)\n    writer.writerows(employees_data) ', 'writer': <csv.DictWriter object at 0x102fa3a10>, '_i99': 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.reader(file)\n\n    for row in reader:\n        print(row)', 'reader': <csv.DictReader object at 0x102fa2a50>, 'row': {'name': 'Priya', 'department': 'Operations', 'salary': '70000'}, '_i100': 'with csv_file.open("r", encoding="utf-8", newline="") as file:\n\n    reader = csv.DictReader(file)\n\n    print(reader.fieldnames)\n\n    for row in reader:\n        print(row)', '_i101': 'people = [\n    {"name": "Veronica", "age": 29},\n    {"name": "Audrey", "age": 32},\n    {"name": "Sam", "age": 24}\n]', 'people': [{'name': 'Veronica', 'age': 29}, {'name': 'Audrey', 'age': 32}, {'name': 'Sam', 'age': 24}], '_i102': 'people_file = base / "people.csv"\n\nwith people_file.open("w", encoding="utf-8", newline="") as file:\n\n    writer = csv.DictWriter(\n        file,\n        fieldnames=["name", "age"]\n    )\n\n    # Write column headers\n    writer.writeheader()\n\n    # Write records\n    writer.writerows(people)', 'people_file': PosixPath('/Users/shivendrapandey/Desktop/file-handling-lab/people.csv'), '_i103': 'clear', '_i104': '"A" < "a"\n"a" < "b"\n"apple" < "apricot"\n"abc" < "abcd"', '_104': True, '_i105': 'A" < "a"', '_i106': '"A" < "a"', '_106': True, '_i107': '"a" < "b"', '_107': True, '_i108': 'def check():\n    print("Function executed")\n    return True\n\nFalse and check()\n# No output\n\nTrue or check()\n# No output\n\nTrue and check()\n# Function executed\n# True', 'check': <function check at 0x106d36de0>, '_108': True, '_i109': 'print(10 and 20)', '_i110': 'print(0 and 20)', '_i111': 'print(10 or 20)', '_i112': 'print(0 or 20)', '_i113': 'if "hello":\n    print("Executed")', '_i114': 'if []:\n    print("Executed")', '_i115': 'class Demo:\n    def __len__(self):\n        return 0\n\nobj = Demo()\n\nbool(obj)', 'Demo': <class '__main__.Demo'>, 'obj': <__main__.Count object at 0x102fa3620>, '_115': False, '_i116': 'users = []\n\nif users:\n    print("Users available")\nelse:\n    print("No users available")', 'users': [], '_i117': 'status_code = 404\n\nmatch status_code:\n    case 200:\n        print("Success")\n    case 404:\n        print("Not found")\n    case 500:\n        print("Server error")\n    case _:\n        print("Unknown status")', 'status_code': 404, '_i118': 'match status_code:\n    case 200 | 201:\n        print("Successful response")\n    case _:\n        print("Other response")\n    ', '_i119': '10 and 0', '_119': 0, '_i120': '0 and 10', '_120': 0, '_i121': '20 and 10', '_121': 10, '_i122': '0 and 0', '_122': 0, '_i123': '0 or 0', '_123': 0, '_i124': 'for char in "Python":\n    print(char)\n\nfor item in (10, 20, 30):\n    print(item)\n\nfor num in {1, 2, 3}:\n    print(num)', 'char': 'n', 'num': [10, 20, 30, 40], '_i125': 'num=[10,20,30,40]', '_i126': 'iterator=iter(num)', 'iterator': <list_iterator object at 0x103434460>, '_i127': 'interator.next()', '_i128': 'next(iterator)', '_128': 10, '_i129': 'next(iterator)', '_129': 20, '_i130': 'next(iterator)', '_130': 30, '_i131': 'type(num)', '_131': <class 'list'>, '_i132': 'type(iterator)', '_132': <class 'list_iterator'>, '_i133': 'dir(iterator)', '_133': ['__class__', '__delattr__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__iter__', '__le__', '__length_hint__', '__lt__', '__ne__', '__new__', '__next__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__setstate__', '__sizeof__', '__str__', '__subclasshook__'], '_i134': 'class Count:\n    def __init__(self, limit):\n        self.limit = limit\n        self.current = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current < self.limit:\n            self.current += 1\n            return self.current\n\n        raise StopIteration\n\n\nobj = Count(3)\n\nfor value in obj:\n    print(value)', 'Count': <class '__main__.Count'>, 'value': ('salary', 50000), '_i135': 'list(range(5))', '_135': [0, 1, 2, 3, 4], '_i136': 'list(range(2,7))', '_136': [2, 3, 4, 5, 6], '_i137': 'list(range(0,9,2))', '_137': [0, 2, 4, 6, 8], '_i138': 'list(range(1, 5))', '_138': [1, 2, 3, 4], '_i139': 'list(range(5, 5))', '_139': [], '_i140': 'list(range(10, 0))', '_140': [], '_i141': 'list(range(10, 0, -1))', '_141': [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], '_i142': 'list(range(1, 10, 0))', '_i143': 'for i in range(3):\n    print(i)\nelse:\n    print("Loop completed")\n    ', 'i': 2, '_i144': 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', 'attempt': 0, 'password': 'python123', '_i145': 'for attempt in range(3):\n\n    password = input("Enter password: ")\n\n    if password == "python123":\n        print("Login successful")\n        break\n\n    print("Incorrect password")\n\nelse:\n    print("Account locked")', '_i146': 'name=["Shiv","Rajat","Pandey"]', 'name': 'Python', '_i147': 'for index, value in enumerate(num):\n    print(index" : "value) ', '_i148': 'for index, value in enumerate(num):\n    print(index+" : "+value)', 'index': 97, '_i149': 'for index, value in enumerate(num):\n    print(index,value)', '_i150': 'for index, value in enumerate(name):\n    print(index,value)', '_i151': 'for index, value in enumerate(name,start=1):\n    print(index,value)', '_i152': 'marks=[99,98,97]', 'marks': [99, 98, 97], '_i153': 'for index, value in zip(marks,name):\n    print(index,value)', '_i154': 'employee = {\n    "name": "Amit",\n    "age": 25,\n    "salary": 50000\n}', 'employee': {'name': 'Amit', 'age': 25, 'salary': 50000}, '_i155': 'for key in employee:\n    print(key)', 'key': 'salary', '_i156': 'for value in employee.values():\n    print(value)', '_i157': 'for value in employee.items():\n    print(value)', '_i158': 'clear', '_i159': 'def greet():\n    print("Hello")\n\nprint(greet)\nprint(type(greet))\nprint(callable(greet))\nprint(id(greet))', '_i160': 'def greet():\n    print("Hello")\n\nnew_greet = greet', 'new_greet': <function greet at 0x106d33ce0>, '_i161': 'new_greet is greet', '_161': True, '_i162': 'del greet', '_i163': 'new_greet()', '_i164': 'def multiply(x, y):\n    """Return the product of two numbers."""\n    result = x * y\n    return result', 'multiply': <function multiply at 0x106c4d120>, '_i165': 'multiply.__name__()', '_i166': 'multiply.__name__', '_166': 'multiply', '_i167': 'multiply.__doc__', '_167': 'Return the product of two numbers.', '_i168': 'multiply.__module__', '_168': '__main__', '_i169': 'multiply.__defaults__', '_i170': 'multiply.__code__', '_170': <code object multiply at 0x106d24d50, file "<ipython-input-164-87c9ccb82ae6>", line 1>, '_i171': 'multiply.__code__.co_name\nmultiply.__code__.co_varnames\nmultiply.__code__.co_argcount\nmultiply.__code__.co_consts\nmultiply.__code__.co_nlocals', '_171': 3, '_i172': 'multiply.__code__.co_consts', '_172': ('Return the product of two numbers.',), '_i173': 'multiply.__code__.co_argcount', '_173': 2, '_i174': 'multiply.__code__.co_varnames', '_174': ('x', 'y', 'result'), '_i175': 'multiply.__code__.co_name', '_175': 'multiply', '_i176': 'def modify(items):\n    items.append(40)\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', 'modify': <function modify at 0x106c4f560>, 'numbers': [10, 20, 30], '_i177': 'def modify(items):\n    items = [100, 200]\n\nnumbers = [10, 20, 30]\n\nmodify(numbers)\n\nprint(numbers)', '_i178': 'def change(x):\n    x = x + 10\n\nnumber = 5\n\nchange(number)\n\nprint(number)', 'change': <function change at 0x106c4dc60>, 'number': 5, '_i179': 'def multiply(x, y):\n    return x * y\n\nmultiply(10, 20)', '_179': 200, '_i180': 'count = 10\n\ndef update():\n    count = 20\n\nupdate()\n\nprint(count)', 'count': 20, 'update': <function update at 0x1030cdee0>, '_i181': 'count = 10\n\ndef update():\n    global count\n    count = 20\n\nupdate()\n\nprint(count)', '_i182': 'def outer():\n    count = 10\n\n    def inner():\n        nonlocal count\n        count = 20\n\n    inner()\n    print(count)\n\nouter()', 'outer': <function outer at 0x1030cd760>, '_i183': 'x = 10\n\ndef test():\n    print(x)\n    x = 20\n\ntest()', 'x': 10, 'test': <function test at 0x106c619e0>, '_i184': 'x = 10\n\ndef test():\n    print(x)\n   \n\ntest()', '_i185': 'name="Python"', '_i186': 'def test():\n    age=20\n    print(locals())\n    print("names",globals())', '_i187': 'test()'}
+
+In [188]: def test():
+     ...:     age=20
+     ...:     print(locals())
+     ...:     print("name" in globals())
+     ...: test()
+{'age': 20}
+True
+
+In [189]: def test():
+     ...:     print("step1")
+     ...:     print("step2")
+     ...:     return 1;
+     ...:     print("step3")
+     ...: 
+
+In [190]: test()
+step1
+step2
+Out[190]: 1
+
+In [191]: def test():
+     ...:     print("Hello")
+     ...: print(result)
+     ...: print(type(result))
+5
+<class 'int'>
+
+In [192]: def test():
+     ...:     print("Hello")
+     ...: result=test()
+     ...: print(result)
+     ...: print(type(result))
+Hello
+None
+<class 'NoneType'>
+
+In [193]: def calculate(a,b):
+     ...:     return a+b,a-b,a*b,a//b
+     ...: 
+
+In [194]: print(calculate(10,2))
+(12, 8, 20, 5)
+
+In [195]: print(type(calculate(10,2)))
+<class 'tuple'>
+
+In [196]: additi, subtraction, multiplication = calculate(10, 5)
+     ...: 
+     ...: print(addition)
+     ...: print(subtraction)
+     ...: print(multiplication)
+---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+Cell In[196], line 1
+----> 1 additi, subtraction, multiplication = calculate(10, 5)
+      3 print(addition)
+      4 print(subtraction)
+
+ValueError: too many values to unpack (expected 3)
+
+In [197]: additi, subtraction, multiplication,div = calculate(10, 5)
+     ...: 
+     ...: print(additi)
+     ...: print(subtraction)
+     ...: print(multiplication)
+15
+5
+50
+
+In [198]: def create_list():
+     ...:     return [10, 20, 30]
+     ...: 
+     ...: numbers = create_list()
+     ...: 
+     ...: numbers.append(40)
+     ...: 
+     ...: print(numbers)
+[10, 20, 30, 40]
+
+In [199]: def greet(name="Guest"):
+     ...:     print("Hello", name)
+     ...: greet()
+     ...: greet("Shivendra")
+Hello Guest
+Hello Shivendra
+
+In [200]: x = 5
+     ...: 
+     ...: def show(value=x):
+     ...:     print(value)
+     ...: 
+     ...: x = 100
+     ...: 
+     ...: show()
+5
+
+In [201]: print(show.__defaults__)
+(5,)
+
+In [202]: def add_item(item, items=[]):
+     ...:     items.append(item)
+     ...:     return items
+     ...: 
+     ...: print(add_item(10))
+     ...: print(add_item(20))
+     ...: print(add_item(30))
+[10]
+[10, 20]
+[10, 20, 30]
+
+In [203]: def add_item(item, items=None)
+  Cell In[203], line 1
+    def add_item(item, items=None)
+                                  ^
+SyntaxError: expected ':'
+
+
+In [204]: def add_item(item, items=None):
+     ...:     if items is None:
+     ...:         items=[]
+     ...:     items.append(item)
+     ...:     return items
+     ...: print(add_item(30))
+[30]
+
+In [205]: add_itew(40)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[205], line 1
+----> 1 add_itew(40)
+
+NameError: name 'add_itew' is not defined
+
+In [206]: add_item(40)
+Out[206]: [40]
+
+In [207]: def student(name, age):
+     ...:     print(name, age)
+     ...: 
+     ...: student("Rahul", 22)
+Rahul 22
+
+In [208]: def student(name, age):
+     ...:     print(name, age)
+     ...: 
+     ...: student(age=22, name="Rahul")
+Rahul 22
+
+In [209]: def student(name, age):
+     ...:     print(name, age)
+     ...: 
+     ...: student("Rahul", name="Aman")
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[209], line 4
+      1 def student(name, age):
+      2     print(name, age)
+----> 4 student("Rahul", name="Aman")
+
+TypeError: student() got multiple values for argument 'name'
+
+In [210]: def add(*args):
+     ...:     print(args)
+     ...:     print(type(args))
+     ...: add(10,20,30,40)
+(10, 20, 30, 40)
+<class 'tuple'>
+
+In [211]: def student(name, *subjects):
+     ...:     print(name)
+     ...:     print(subjects)
+     ...: 
+     ...: student("Rahul", "Python", "Django", "SQL")
+Rahul
+('Python', 'Django', 'SQL')
+
+In [212]: def student(**kwargs):
+     ...:     print(kwargs)
+     ...:     print(type(kwargs))
+     ...: 
+     ...: student(name="Rahul", age=22, city="Delhi")
+{'name': 'Rahul', 'age': 22, 'city': 'Delhi'}
+<class 'dict'>
+
+In [213]: def student(**kwargs):
+     ...:     for key, value in kwargs.items():
+     ...:         print(key, ":", value)
+     ...: 
+     ...: student(name="Rahul", age=22)
+name : Rahul
+age : 22
+
+In [214]: def demo(a, b, *args, **kwargs):
+     ...:     print("a:", a)
+     ...:     print("b:", b)
+     ...:     print("args:", args)
+     ...:     print("kwargs:", kwargs)
+     ...: 
+     ...: demo(10, 20, 30, 40, name="Rahul", age=22)
+a: 10
+b: 20
+args: (30, 40)
+kwargs: {'name': 'Rahul', 'age': 22}
+
+In [215]: def add(a,b,c):
+     ...:     return a+b+c
+     ...: ls=[1,2,3]
+
+In [216]: add(*ls)
+Out[216]: 6
+
+In [217]: def student(name, age, /):
+     ...:     print(name, age)
+     ...: 
+
+In [218]: student("Rahul", 22)
+Rahul 22
+
+In [219]: student(name="Rahul", age=22)
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[219], line 1
+----> 1 student(name="Rahul", age=22)
+
+TypeError: student() got some positional-only arguments passed as keyword arguments: 'name, age'
+
+In [220]: def student(*, name, age):
+     ...:     print(name, age)
+     ...: 
+
+In [221]: student(name="Rahul", age=22)
+Rahul 22
+
+In [222]: student("Rahul", 22)
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[222], line 1
+----> 1 student("Rahul", 22)
+
+TypeError: student() takes 0 positional arguments but 2 were given
+
+In [223]: def employee(emp_id, /, name, *, department):
+     ...:     print(emp_id, name, department)
+     ...: 
+
+In [224]: employee(101, "Rahul", department="IT")
+101 Rahul IT
+
+In [225]: employee(101,name= "Rahul", department="IT")
+101 Rahul IT
+
+In [226]: employee(emp_id=101, name="Rahul", department="IT")
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+Cell In[226], line 1
+----> 1 employee(emp_id=101, name="Rahul", department="IT")
+
+TypeError: employee() got some positional-only arguments passed as keyword arguments: 'emp_id'
+
+In [227]: square= lambda x:x*x
+
+In [228]: square(2)
+Out[228]: 4
+
+In [229]: students = [
+     ...:     ("Rahul", 85),
+     ...:     ("Aman", 92),
+     ...:     ("Priya", 78)
+     ...: ]
+
+In [230]: students.sort(key=lambda student=student[1])
+  Cell In[230], line 1
+    students.sort(key=lambda student=student[1])
+                                               ^
+SyntaxError: invalid syntax
+
+
+In [231]: students.sort(key=lambda student:student[1])
+
+In [232]: students
+Out[232]: [('Priya', 78), ('Rahul', 85), ('Aman', 92)]
+
+In [233]: def outer(x):
+     ...: 
+     ...:     def inner(y):
+     ...:         return x + y
+     ...: 
+     ...:     return inner
+     ...: 
+
+In [234]: add_five = outer(5)
+     ...: 
+     ...: print(add_five(10))
+     ...: print(add_five(20))
+15
+25
+
+In [235]: print(add_five.__code__.co_freevars)
+('x',)
+
+In [236]: print(add_five.__closure__[0].cell_contents)
+5
+
+In [237]: print(add_five.__closure__)
+(<cell at 0x106e37b80: int object at 0x100642ac0>,)
+
+In [238]: print(add_five.__code__.co_freevars)
+('x',)
+
+In [239]: def calculate(a, b=10):
+     ...:     """Calculate the sum of two numbers."""
+     ...:     return a + b
+     ...: 
+     ...: type(calculate)
+     ...: id(calculate)
+     ...: calculate.__name__
+     ...: calculate.__doc__
+     ...: calculate.__defaults__
+     ...: calculate.__code__.co_varnames
+     ...: calculate.__code__.co_argcount
+     ...: calculate.__annotations__
+Out[239]: {}
+
+In [240]: def calculate(a, b=10):
+     ...:     """Calculate the sum of two numbers."""
+     ...:     return a + b
+     ...: 
+     ...: print(type(calculate))
+     ...: print(id(calculate))
+     ...: print(calculate.__name__)
+     ...: print(calculate.__doc__)
+     ...: print(calculate.__defaults__)
+     ...: print(calculate.__code__.co_varnames)
+     ...: print(calculate.__code__.co_argcount)
+     ...: print(calculate.__annotations__)
+<class 'function'>
+4350026080
+calculate
+Calculate the sum of two numbers.
+(10,)
+('a', 'b')
+2
+{}
+
+In [241]: def modify(data):
+     ...:     data.append(100)
+     ...: 
+     ...: numbers = [10, 20, 30]
+     ...: 
+     ...: modify(numbers)
+     ...: 
+     ...: numbers
+Out[241]: [10, 20, 30, 100]
+
+In [242]: def reassign(data):
+     ...:     data = [1, 2, 3]
+     ...: 
+     ...: numbers = [10, 20, 30]
+     ...: 
+     ...: reassign(numbers)
+     ...: 
+     ...: numbers
+Out[242]: [10, 20, 30]
+
+In [243]: def add(value, items=[]):
+     ...:     items.append(value)
+     ...:     return items
+     ...: 
+     ...: add(10)
+     ...: add(20)
+     ...: add(30)
+     ...: 
+     ...: add.__defaults__
+Out[243]: ([10, 20, 30],)
+
+In [244]: x = 100
+     ...: 
+     ...: def outer():
+     ...:     x = 50
+     ...: 
+     ...:     def inner():
+     ...:         nonlocal x
+     ...:         x = 25
+     ...: 
+     ...:     inner()
+     ...:     print(x)
+     ...: 
+     ...: outer()
+     ...: print(x)
+25
+100
+
+In [245]: def demo(a, b=10, *args, **kwargs):
+     ...:     print(a)
+     ...:     print(b)
+     ...:     print(args)
+     ...:     print(kwargs)
+     ...: 
+     ...: demo(1, 2, 3, 4, name="Python", city="Delhi")
+1
+2
+(3, 4)
+{'name': 'Python', 'city': 'Delhi'}
+
+In [246]: def employee(emp_id, /, name, *, department):
+     ...:     return emp_id, name, department
+     ...: 
+     ...: employee(101, "Rahul", department="IT")
+Out[246]: (101, 'Rahul', 'IT')
+
+In [247]: def multiplier(n):
+     ...:     def inner(x):
+     ...:         return x * n
+     ...:     return inner
+     ...: 
+     ...: double = multiplier(2)
+     ...: triple = multiplier(3)
+     ...: 
+     ...: double(10)
+     ...: triple(10)
+     ...: 
+     ...: double.__closure__[0].cell_contents
+Out[247]: 2
+
+In [248]: 
