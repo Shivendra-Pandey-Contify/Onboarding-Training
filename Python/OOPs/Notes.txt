@@ -1,0 +1,423 @@
+# **Python OOP — 
+
+## **1. Classes and objects — internal working**
+
+1. **Everything in Python is an object.**
+   - Integers, strings, lists, functions and classes are objects.
+   - A class is itself an object.
+   - `type` is the metaclass that normally creates class objects.
+   - `type(Dog)` returns `type`, whereas `type(dog1)` returns `Dog`.
+2. **Class definition is executable code.**
+   - Python executes the class body.
+   - A namespace is prepared for its attributes and methods.
+   - Python creates a class object, normally through its metaclass.
+   - The class name is then bound to that object.
+   - Methods inside the class are function objects stored in the class namespace.
+3. **Object creation involves two different stages.**
+   - `__new__(cls)` creates and returns the instance.
+   - `__init__(self)` initializes the already-created instance.
+   - `__new__` receives the class; `__init__` receives the instance.
+   - `__init__` must return `None`.
+   - Normally, `__init__` is called when `__new__` returns an instance of the requested class or a subclass.
+4. `self`**&#x20;is not a keyword.**
+   - It is a conventional reference to the current instance.
+   - Python automatically passes the instance when calling a bound instance method.
+   - `dog.speak()` is effectively equivalent to `Dog.speak(dog)`.
+5. **Method binding is an important internal mechanism.**
+   - `Dog.speak` accesses the original function.
+   - `dog.speak` accesses a bound method.
+   - `dog.speak.__self__` gives the instance.
+   - `dog.speak.__func__` gives the original function.
+   - This automatic binding happens through Python's descriptor mechanism.
+
+**Remember this practical example:**
+
+```
+class Dog:    def speak(self):        return "Woof"dog = Dog()print(Dog.speak)print(dog.speak)print(dog.speak.__self__)print(dog.speak.__func__)
+```
+
+Manager question: *Why don't we pass `self` manually?*
+
+Answer: Python binds the instance to the function when an instance method is accessed through an object, so the instance is automatically passed as the first argument.
+
+
+
+Pasted text(8).txt
+
+Pasted text(8).txt
+
+Pasted text(8).txt
+
+
+
+## **2. Class attributes vs instance attributes — memory and lookup**
+
+6. **Class and instance attributes live in different namespaces.**
+   - Class attributes are stored in the class namespace.
+   - Normal instance attributes are usually stored in the instance's `__dict__`.
+   - `Class.__dict__` is a read-only mapping proxy.
+   - `obj.__dict__` usually contains the object's own attributes.
+7. **An instance can access a class attribute without storing a separate copy.**
+   - Python searches for the attribute.
+   - If it is not in the instance namespace, it can find it in the class or its parent classes.
+   - This is why `obj.species` can work even if `species` is absent from `obj.__dict__`.
+8. **Attribute lookup is more sophisticated than simply instance → class.**\
+   For ordinary instance attribute access, the important order is:
+   - Data descriptors in the class/MRO.
+   - Instance attributes.
+   - Non-data descriptors and ordinary class attributes in the MRO.
+   - `__getattr__()` as a fallback if normal lookup fails.
+
+   `__getattribute__()` is the main mechanism driving attribute access.
+9. **Instance shadowing does not modify the class attribute.**
+
+```
+class Dog:    species = "Animal"d1 = Dog()d2 = Dog()d1.species = "Changed"print(d1.species)      # Changedprint(d2.species)      # Animalprint(Dog.species)     # Animalprint(d1.__dict__)     # {'species': 'Changed'}
+```
+
+- Assignment through `d1` creates an instance attribute.
+- It shadows the class attribute for that instance.
+- It does not change the class-level value.
+
+10\. **Mutable class attributes are dangerous.**
+
+- A mutable object such as a list or dictionary stored on the class is shared.
+- Multiple instances accessing it can modify the same object.
+- Put instance-specific mutable data inside `__init__`.
+
+**Special example to remember — shared list bug:**
+
+```
+class Dog:    tricks = []d1 = Dog()d2 = Dog()d1.tricks.append("Roll over")d2.tricks.append("Play dead")print(d1.tricks)print(d2.tricks)
+```
+
+Output:
+
+```
+['Roll over', 'Play dead']['Roll over', 'Play dead']
+```
+
+Both objects access the same list. This is a classic manager-level question because it tests whether you understand references and shared mutable state.
+
+Pasted text(8).txt
+
+## **3. Inheritance and MRO — deep internal behaviour**
+
+11. **Inheritance is not simply copying parent methods into the child.**
+    - A child class maintains an inheritance relationship with its parent.
+    - If an attribute is not found in the child, Python searches the inheritance hierarchy.
+    - The parent implementation is reused through attribute lookup.
+12. **Every normal Python 3 class ultimately inherits from&#x20;**`object`**.**
+    - `class Dog:` is equivalent to `class Dog(object):`.
+    - `object` is the base of the normal Python class hierarchy.
+13. **MRO determines where Python searches for attributes and methods.**
+    - MRO means Method Resolution Order.
+    - Python uses C3 linearization to calculate it.
+    - Inspect it using `ClassName.__mro__`.
+    - `ClassName.__bases__` shows only direct parent classes.
+14. `isinstance()`**&#x20;and&#x20;**`issubclass()`**&#x20;test different relationships.**
+    - `isinstance(obj, Parent)` checks whether an object belongs to that class or its subclass.
+    - `issubclass(Child, Parent)` checks the relationship between classes.
+15. `super()`**&#x20;does not simply mean immediate parent.**
+    - It returns a proxy that performs lookup at the next position in the MRO.
+    - It supports cooperative multiple inheritance.
+    - It avoids hardcoding a particular parent class.
+
+**Special example to remember — diamond inheritance:**
+
+```
+class A:    def show(self):        print("A")class B(A):    def show(self):        print("B")        super().show()class C(A):    def show(self):        print("C")        super().show()class D(B, C):    def show(self):        print("D")        super().show()obj = D()obj.show()print(D.__mro__)
+```
+
+Output:
+
+```
+D
+B
+C
+A
+```
+
+MRO:
+
+```
+D → B → C → A → object
+```
+
+The important point: `super()` follows the MRO, not a fixed parent-child path.
+
+Manager question: *Why is `super()` useful in multiple inheritance?*
+
+Answer: It allows each class to pass control to the next class in the MRO, making cooperative multiple inheritance possible.
+
+
+
+Pasted text(8).txt
+
+Pasted text(8).txt
+
+
+
+## **4. Method overriding and dynamic dispatch**
+
+16. **Method overriding happens when a child defines a method with the same name as an inherited method.**
+    - The child's implementation is found first when called on a child instance.
+    - Python follows the MRO and stops when it finds the attribute.
+17. **Overriding and extending are different.**
+    - Overriding can replace the parent's behaviour.
+    - Calling `super()` inside the overridden method allows the child to extend the parent's behaviour.
+18. **Dynamic dispatch happens at runtime.**
+    - Python resolves the method using the actual object's class and MRO.
+    - The variable's apparent or declared type does not force the parent implementation to run.
+19. **A parent method can execute a child method.**
+    - If a parent method calls `self.speak()`, Python resolves `speak` against the actual object's class.
+    - If the child overrides `speak()`, the child implementation can execute.
+
+**Special example — extremely important:**
+
+```
+class Dog:    def make_sound(self):        return self.speak()class Bulldog(Dog):    def speak(self):        return "Woof"class Husky(Dog):    def speak(self):        return "Howl"print(Bulldog().make_sound())print(Husky().make_sound())
+```
+
+Output:
+
+```
+Woof
+Howl
+```
+
+Manager question: *Can a parent method call a child method?*
+
+Answer: Yes. Dynamic dispatch resolves `self.speak()` using the actual instance's class and its MRO, so the overridden child implementation can execute.
+
+Pasted text(8).txt
+
+## **5. Encapsulation — access control and name mangling**
+
+20. **Python does not enforce traditional private access modifiers like Java.**
+    - `name`: public.
+    - `_name`: conventionally non-public/protected.
+    - `__name`: triggers name mangling.
+21. **Name mangling is not true privacy.**
+    - A double-underscore attribute is transformed using the class name.
+    - `__salary` inside `Employee` becomes `_Employee__salary`.
+    - It mainly prevents accidental naming collisions, especially in inheritance.
+    - It can still be accessed using its mangled name.
+22. `__dict__`**&#x20;can reveal mangled attributes.**
+    - It shows the actual stored attribute names for normal instances with an instance dictionary.
+    - It is useful for inspecting how name mangling works.
+23. **Encapsulation is about maintaining valid object state.**
+    - Directly changing internal data can violate business rules.
+    - Methods and properties provide controlled ways to modify that data.
+    - Validation should happen at the point where state changes.
+24. **Properties use descriptor behaviour.**
+    - `@property` allows a method to be accessed with attribute syntax.
+    - `@salary.setter` intercepts assignment.
+    - This means validation can be added without changing the public interface.
+
+**Special example — controlled salary:**
+
+```
+class Employee:    def __init__(self, salary):        self.__salary = salary    @property    def salary(self):        return self.__salary    @salary.setter    def salary(self, value):        if value < 0:            raise ValueError("Salary cannot be negative")        self.__salary = valueemp = Employee(50000)emp.salary = 60000
+```
+
+Remember: `emp.salary = 60000` looks like ordinary assignment, but Python invokes the property's setter.
+
+Pasted text(8).txt
+
+## **6. Polymorphism — same interface, different behaviour**
+
+25. **Polymorphism focuses on interchangeable behaviour.**
+    - Different objects can respond to the same operation.
+    - The caller does not need to know the internal implementation of each object.
+26. **Inheritance-based polymorphism uses overriding.**
+    - A parent defines a common method.
+    - Different child classes implement that method differently.
+    - Runtime method resolution selects the implementation.
+27. **Duck typing does not require inheritance.**
+    - Python often cares about what an object can do rather than which class it belongs to.
+    - Unrelated classes can provide the same method or interface.
+    - A function can work with all of them if they support the required operation.
+28. **Polymorphism reduces conditional logic.**
+    - Instead of checking every object's type with `if/elif`, call the common method.
+    - New implementations can often be added without modifying the calling function.
+29. **Overriding is not the same as polymorphism.**
+    - Overriding is one mechanism.
+    - Polymorphism is the broader concept.
+    - Duck typing is another way to achieve polymorphic behaviour.
+30. **Python does not support traditional signature-based method overloading.**
+    - Defining multiple methods with the same name in a class does not create separate overloads.
+    - The later definition replaces the earlier one in the class namespace.
+    - Use default parameters, `*args`, `**kwargs` or suitable dispatch mechanisms when varying inputs.
+
+**Special example — duck typing:**
+
+```
+class PDF:    def read(self):        return "Reading PDF"class Database:    def read(self):        return "Reading database"def process(source):    print(source.read())process(PDF())process(Database())
+```
+
+No common parent class is necessary. Both objects work because they provide the required `read()` operation.
+
+Pasted text(8).txt
+
+## **7. Abstraction — contracts and ABC internals**
+
+31. **Abstraction defines what a class must provide, not how it implements it.**
+    - It exposes essential operations.
+    - It hides implementation details from the caller.
+    - It is useful when multiple implementations must follow a common contract.
+32. **Python supports abstract classes through the&#x20;**`abc`**&#x20;module.**
+    - `ABC` is the base class used to define an abstract base class.
+    - `@abstractmethod` marks a required method as abstract.
+    - The ABC machinery uses `ABCMeta` to track unresolved abstract methods.
+33. **A class with unresolved abstract methods cannot be instantiated.**
+    - A concrete child must implement the inherited abstract methods.
+    - Otherwise, Python raises `TypeError` when you try to instantiate it.
+34. **An abstract method can contain actual implementation code.**
+    - `@abstractmethod` does not mean the method must be empty.
+    - A child can call the abstract method through `super()` if appropriate.
+35. **Abstraction and encapsulation solve different problems.**
+    - Abstraction defines the expected interface and hides implementation complexity.
+    - Encapsulation controls access to state and helps maintain its validity.
+
+**Special example — payment contract:**
+
+```
+from abc import ABC, abstractmethodclass Payment(ABC):    @abstractmethod    def pay(self, amount):        passclass UPI(Payment):    def pay(self, amount):        return f"Paid {amount} using UPI"class Card(Payment):    def pay(self, amount):        return f"Paid {amount} using Card"
+```
+
+`Payment()` cannot be instantiated while `pay()` remains unresolved. `UPI()` and `Card()` can be instantiated because they implement the required method.
+
+Pasted text(8).txt
+
+## **8. Additional deep internals worth knowing**
+
+These points deepen the material and are useful follow-up topics if your manager moves beyond the examples.
+
+36\. `__getattribute__()`**&#x20;vs&#x20;**`__getattr__()`
+
+- `__getattribute__()` is called for normal attribute access.
+- `__getattr__()` is called only when normal lookup fails.
+- Overriding `__getattribute__()` carelessly can cause infinite recursion.
+
+37\. `__setattr__()`
+
+- Intercepts normal attribute assignment.
+- Useful for understanding how Python can control or customize changes to object attributes.
+- Care is required to avoid recursively calling itself.
+
+38\. **Descriptors**
+
+- Descriptors customize attribute access through `__get__()`, `__set__()` and `__delete__()`.
+- Properties are implemented using the descriptor mechanism.
+- Functions stored on classes also use descriptor behaviour to support method binding.
+
+39\. `__slots__`
+
+- Can restrict which instance attributes are allowed.
+- Can avoid the usual per-instance `__dict__` in suitable classes.
+- Useful for understanding object memory layout, but it has inheritance and flexibility trade-offs.
+
+40\. `__str__()`**&#x20;vs&#x20;**`__repr__()`
+
+- `__str__()` aims for readable user-facing output.
+- `__repr__()` aims for an informative developer-facing representation.
+- `repr(obj)` is particularly useful when debugging.
+
+41\. `__eq__()`
+
+- Controls equality comparisons using `==`.
+- Without a custom implementation, ordinary user-defined objects generally use identity-based equality inherited from `object`.
+- If you override equality, think about the relationship with hashing.
+
+42\. `__call__()`
+
+- Allows an instance to be called like a function.
+- This is how callable objects are implemented.
+
+43\. `__bases__`**&#x20;vs&#x20;**`__mro__`
+
+- `__bases__` gives direct parent classes.
+- `__mro__` gives the complete method lookup order.
+- Do not confuse the two.
+
+Pasted text(8).txt
+
+## **9. The five examples you should definitely remember**
+
+These examples are especially useful because each tests a different internal mechanism.
+
+**1. Object creation —&#x20;**`__new__`**&#x20;before&#x20;**`__init__`
+
+Must know
+
+```
+class Test:    def __new__(cls):        print("Creating")        return super().__new__(cls)    def __init__(self):        print("Initializing")obj = Test()
+```
+
+Tests object creation versus initialization.
+
+**2. Mutable class attribute — shared reference**
+
+Must know
+
+```
+class Test:    items = []a = Test()b = Test()a.items.append(10)print(b.items)  # [10]
+```
+
+Tests shared mutable state and class-level storage.
+
+**3. Diamond inheritance — MRO and&#x20;**`super()`
+
+Must know
+
+```
+class A: passclass B(A): passclass C(A): passclass D(B, C): passprint(D.__mro__)
+```
+
+Tests C3 MRO and multiple inheritance.
+
+**4. Parent calling child method — dynamic dispatch**
+
+Must know
+
+```
+class Parent:    def run(self):        return self.execute()class Child(Parent):    def execute(self):        return "Child implementation"print(Child().run())
+```
+
+Tests runtime method resolution.
+
+**5. Name mangling — not true privacy**
+
+Must know
+
+```
+class Employee:    def __init__(self):        self.__salary = 50000e = Employee()print(e.__dict__)print(e._Employee__salary)
+```
+
+Tests name transformation and the limits of private-like attributes.
+
+## **10. rapid-fire revision sheet**
+
+|  asks                                       |  Your short answer                                                |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| Is a class an object?                       | Yes, normally created by the metaclass `type`.                   |
+| `__new__` vs `__init__`?                    | Creation vs initialization.                                      |
+| Is `self` a keyword?                        | No, it is a conventional instance parameter.                     |
+| Why does `obj.method()` pass self?          | Bound method automatically supplies the instance.                |
+| Where are instance attributes stored?       | Usually in the instance's `__dict__`.                            |
+| Why can an object access a class attribute? | Attribute lookup searches the class and its MRO.                 |
+| Why are mutable class attributes dangerous? | Instances can share the same mutable object.                     |
+| What is MRO?                                | The order Python follows for attribute and method lookup.        |
+| What does `super()` do?                     | Delegates lookup to the next class in the MRO.                   |
+| What is dynamic dispatch?                   | Runtime selection of the method implementation.                  |
+| Can a parent call a child method?           | Yes, through runtime method resolution on `self`.                |
+| Does `__private` mean truly private?        | No, name mangling is not strict access control.                  |
+| What does `@property` do?                   | Provides controlled attribute access using descriptor behaviour. |
+| Does duck typing require inheritance?       | No. It requires the expected behaviour.                          |
+| What does an abstract class enforce?        | Required methods before concrete instances can be created.       |
+
+
+
+
+
