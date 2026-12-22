@@ -1,0 +1,888 @@
+# Python Concurrency – Complete Notes
+
+## 1. Multithreading – Deep Internals
+
+### 1.1 Thread Memory and Execution Model
+
+1. Threads belong to the same process and share its address space.
+2. Global variables, heap objects, imported modules and file descriptors can be shared.
+3. Every thread maintains its own execution stack, registers and execution state.
+4. Shared memory makes communication easier but introduces race conditions.
+5. A thread does not have an independent copy of the process's global variables.
+
+**Example: Shared Mutable Data**
+
+```python
+import threading
+
+data = []
+
+def worker(value):
+    data.append(value)
+
+t1 = threading.Thread(target=worker, args=(10,))
+t2 = threading.Thread(target=worker, args=(20,))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+
+print(data)
+```
+
+Possible output:
+
+```python
+[10, 20]
+```
+
+Both threads modify the same list object, not separate copies.
+
+### 1.2 `start()` vs `run()` vs `join()`
+
+1. `start()` initiates a new thread of execution.
+2. Internally, the threading machinery arranges for `run()` to execute in that new thread.
+3. Calling `run()` directly does not create another thread.
+4. `join()` blocks the calling thread until the target thread terminates.
+5. `join(timeout)` does not terminate the thread when the timeout expires.
+6. `join()` returns `None`; use `is_alive()` to check whether execution continues.
+7. A Thread object cannot be started twice. It raises `RuntimeError`.
+
+**Example:**
+
+```python
+import threading
+
+def task():
+    print(threading.current_thread().name)
+
+t = threading.Thread(target=task, name="Worker")
+
+t.run()
+print("Main:", threading.current_thread().name)
+
+t.start()
+t.join()
+```
+
+The first execution runs in the main thread, while the second runs in the worker thread.
+
+### 1.3 Race Conditions and Lost Updates
+
+1. A race condition occurs when the result depends on the timing or interleaving of concurrent operations.
+2. Shared mutable data is a common source of race conditions.
+3. A read-modify-write operation is not automatically safe just because it looks like one Python statement.
+4. Lost update occurs when two threads read the same old value and one overwrites the other's update.
+5. Race conditions are not necessarily reproducible on every execution.
+6. The GIL does not make arbitrary multi-step business operations thread-safe.
+
+**Example: Lost Update**
+
+```python
+balance = 100
+
+# Thread 1
+current = balance
+balance = current - 30
+
+# Thread 2
+current = balance
+balance = current - 50
+```
+
+If both threads read `100` before either writes, the final result can be `70` or `50`, instead of `20`.
+
+### 1.4 Lock – Mutual Exclusion
+
+1. A Lock protects a critical section.
+2. Only one thread can hold a particular lock at a time.
+3. Other threads attempting to acquire it must wait.
+4. `with lock:` guarantees release when the protected block exits, including when an exception occurs.
+5. A lock protects only code that consistently uses that same lock.
+6. A lock does not automatically protect an entire object or every access to a shared variable.
+7. Poor lock design can cause deadlocks and performance bottlenecks.
+
+**Example:**
+
+```python
+import threading
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+
+    with lock:
+        balance -= amount
+```
+
+The critical section must include the complete operation that needs protection, not just the final assignment.
+
+### 1.5 Lock vs RLock
+
+| Internal Behaviour | Lock | RLock |
+|---|---|---|
+| Repeated acquisition by same thread | Blocks | Allowed |
+| Ownership tracking | No ownership requirement for release | Tracks owning thread |
+| Recursion count | No | Yes |
+| Release requirement | Must be locked | Owner must release matching acquisitions |
+
+1. RLock is reentrant.
+2. It tracks the owning thread and recursion depth.
+3. Every successful recursive acquisition needs a corresponding release.
+4. RLock is useful when a method holding a lock calls another method that acquires the same lock.
+5. RLock does not automatically solve every deadlock.
+
+**Example:**
+
+```python
+import threading
+
+lock = threading.RLock()
+
+def outer():
+    with lock:
+        inner()
+
+def inner():
+    with lock:
+        print("Executed safely")
+
+outer()
+```
+
+With a normal Lock, the same-thread nested acquisition would block.
+
+### 1.6 Synchronization Primitives
+
+| Primitive | Internal Concept |
+|---|---|
+| Lock | Mutual exclusion |
+| RLock | Ownership and recursive acquisition |
+| Semaphore | Counter-based access control |
+| BoundedSemaphore | Detects releases exceeding its initial counter |
+| Event | Shared Boolean signalling flag |
+| Condition | Waiting for a state change under a lock |
+| Barrier | Synchronizes a fixed number of participants |
+
+**Important Internals:**
+
+1. Semaphore controls how many threads may enter a protected region simultaneously.
+2. Event is level-triggered: once set, waiting threads can proceed until it is cleared.
+3. Condition's `wait()` releases its associated lock while waiting and reacquires it before returning.
+4. Condition's `notify()` wakes a waiter but does not release the associated lock.
+5. Condition waits should generally use a predicate loop because waking up does not guarantee that the required condition is still true.
+6. Barrier releases participating threads once the required number has arrived.
+7. A broken Barrier can raise `BrokenBarrierError`.
+
+**Condition Example:**
+
+```python
+with condition:
+    condition.wait_for(lambda: data_ready)
+    process_data()
+```
+
+`wait_for()` handles repeated checking of the condition predicate.
+
+### 1.7 GIL – Global Interpreter Lock
+
+1. In conventional GIL-enabled CPython, only one thread at a time executes Python bytecode within an interpreter.
+2. Having multiple CPU cores does not remove this restriction.
+3. Threads can still provide concurrency because blocking I/O operations commonly release the GIL while waiting.
+4. Threading is particularly useful for I/O-bound operations.
+5. Pure Python CPU-intensive operations generally do not gain parallel execution from ordinary GIL-enabled threads.
+6. Multiprocessing uses separate interpreters and can achieve CPU parallelism.
+7. Free-threaded CPython builds were introduced in Python 3.13; they can operate without the GIL but are not the default configuration.
+8. Even without the GIL, shared mutable data still requires proper synchronization.
+
+**Example:**
+
+```python
+import threading
+
+counter = 0
+
+def increment():
+    global counter
+
+    for _ in range(100000):
+        counter += 1
+```
+
+Do not assume `counter += 1` is a guaranteed atomic transaction.
+
+### 1.8 Daemon vs Non-Daemon Threads
+
+1. Non-daemon threads normally keep the interpreter alive until they finish.
+2. Daemon threads do not prevent interpreter shutdown.
+3. Daemon threads can be stopped abruptly during shutdown.
+4. They should not be relied on for guaranteed cleanup, file flushing or database transactions.
+5. Set the daemon property before starting the thread.
+6. Explicit shutdown signalling using `Event` is preferable when graceful termination is important.
+
+### 1.9 ThreadPoolExecutor and Future
+
+1. ThreadPoolExecutor maintains a reusable collection of worker threads.
+2. `max_workers` limits the number of worker threads.
+3. Tasks wait for an available worker when all workers are busy.
+4. `submit()` schedules one callable and returns a Future.
+5. A Future represents a result that may become available later.
+6. `Future.result()` waits for completion and returns the result.
+7. Exceptions raised inside the submitted function are re-raised when retrieving its result.
+8. `Future.cancel()` cannot cancel a task that is already running.
+9. `executor.map()` returns results in input order, not necessarily completion order.
+10. The executor context manager handles shutdown when its block exits.
+
+**Example: Exception Handling Through Future**
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+def divide(a, b):
+    return a / b
+
+with ThreadPoolExecutor(max_workers=2) as executor:
+    future = executor.submit(divide, 10, 0)
+
+    try:
+        print(future.result())
+    except ZeroDivisionError:
+        print("Exception received from worker")
+```
+
+The exception occurs in the worker, but becomes visible when the Future's result is retrieved.
+
+---
+
+## 2. Multiprocessing – Deep Internals
+
+### 2.1 Process Memory Isolation
+
+1. Every process has its own virtual address space.
+2. A child process does not automatically share ordinary Python global variables with its parent.
+3. Modifying a global variable in a child does not automatically update the parent's variable.
+4. Processes have separate Python interpreters and interpreter state.
+5. Processes can execute Python code in parallel on different CPU cores.
+6. Communication between processes requires IPC mechanisms or explicitly shared memory.
+
+**Example: Child vs Parent Global Variable**
+
+```python
+from multiprocessing import Process
+
+number = 10
+
+def change():
+    global number
+    number = 50
+    print("Child:", number)
+
+if __name__ == "__main__":
+    p = Process(target=change)
+    p.start()
+    p.join()
+
+    print("Parent:", number)
+```
+
+Output:
+
+```text
+Child: 50
+Parent: 10
+```
+
+The child modifies its own process state.
+
+### 2.2 `start()` vs `run()` vs `join()` in Multiprocessing
+
+1. `start()` starts a separate child process.
+2. `run()` called directly executes the process target in the current process.
+3. `join()` makes the calling process wait for the child to terminate.
+4. `is_alive()` checks whether the child is still running.
+5. `exitcode` provides the child's termination status.
+6. `terminate()` requests termination without allowing normal cleanup guarantees.
+7. `kill()` forcefully terminates the process.
+8. A Process object cannot be started more than once.
+
+Process termination and graceful shutdown are different. Forceful termination can leave locks, queues and other shared resources in an inconsistent state.
+
+### 2.3 Why `if __name__ == "__main__"` Is Important
+
+1. It is particularly important when using the `spawn` start method.
+2. `spawn` starts a fresh Python interpreter.
+3. The child imports the main module.
+4. Without the main guard, process-creation code at module level may execute again in the child.
+5. This can cause recursive process creation.
+6. Worker functions and arguments must generally be picklable.
+
+**Example:**
+
+```python
+from multiprocessing import Process
+
+def worker():
+    print("Child process")
+
+if __name__ == "__main__":
+    p = Process(target=worker)
+    p.start()
+    p.join()
+```
+
+macOS uses `spawn` as its default multiprocessing start method. This makes understanding the main guard particularly important.
+
+### 2.4 Process Start Methods – Spawn vs Fork vs Forkserver
+
+| Internal Behaviour | Spawn | Fork | Forkserver |
+|---|---|---|---|
+| Interpreter | Fresh interpreter | Child inherits process state | Child created by server |
+| Startup overhead | Generally higher | Generally lower | Additional server overhead |
+| Parent state | Selectively initialized | Initially inherited | Controlled server-based creation |
+| Main concern | Pickling/importability | Forking multithreaded processes | Server lifecycle |
+
+**Important Points:**
+
+1. `spawn` starts a fresh interpreter and imports the required module.
+2. `fork` creates a child using the operating system's fork mechanism.
+3. `fork` initially gives the child a copy of the parent's process state, commonly using copy-on-write memory.
+4. Copy-on-write means physical memory pages can initially be shared until modified.
+5. `fork` can be problematic when the parent already has multiple threads because locks and runtime state may be inherited in an unsafe condition.
+6. `forkserver` uses a dedicated server process to create children.
+7. Available methods and defaults depend on the operating system and Python version.
+
+**Example:**
+
+```python
+import multiprocessing as mp
+
+print(mp.get_all_start_methods())
+print(mp.get_start_method())
+```
+
+Do not assume every operating system uses the same default.
+
+### 2.5 IPC – Inter-Process Communication
+
+1. IPC means communication between independent processes.
+2. Ordinary Python objects are not automatically shared between processes.
+3. Python provides Queue, Pipe, Value, Array, Manager and SharedMemory.
+4. Queue and Pipe generally serialize objects for communication.
+5. Serialization and deserialization introduce overhead.
+6. Large objects can make IPC expensive.
+7. Shared memory can reduce copying and serialization overhead, but introduces synchronization and lifecycle responsibilities.
+
+### 2.6 Queue vs Pipe
+
+| Feature | Queue | Pipe |
+|---|---|---|
+| Communication | Queue-based | Endpoint-based |
+| Main methods | `put()`, `get()` | `send()`, `recv()` |
+| Typical use | Multiple producers/consumers | Two connected endpoints |
+| Serialization | Yes | Yes |
+
+**Important Internals:**
+
+1. Queue is convenient for producer-consumer architectures.
+2. Pipe provides two connected communication endpoints.
+3. `Pipe()` creates a duplex connection by default.
+4. Objects transferred through these mechanisms are serialized.
+5. Queue operations can involve background feeder-thread behaviour and buffering.
+6. Always consider closing unused endpoints and joining processes correctly to avoid resource leaks or waiting indefinitely.
+
+**Example:**
+
+```python
+from multiprocessing import Queue
+
+q = Queue()
+
+q.put({"name": "Python", "level": "Advanced"})
+
+data = q.get()
+print(data)
+```
+
+A multiprocessing Queue is not an ordinary list shared directly between processes.
+
+### 2.7 Value and Array vs Manager
+
+1. `Value` provides a shared scalar value.
+2. `Array` provides shared typed array storage.
+3. Both use shared memory.
+4. `Manager` runs a manager server process.
+5. Manager objects are accessed through proxy objects.
+6. Manager supports higher-level Python structures such as dictionaries and lists.
+7. Manager is more flexible but generally slower because operations involve communication with the manager process.
+8. Shared memory does not automatically make compound operations atomic or race-free.
+
+**Example:**
+
+```python
+from multiprocessing import Value, Process
+
+def worker(number):
+    number.value += 10
+
+if __name__ == "__main__":
+    number = Value("i", 10)
+
+    p = Process(target=worker, args=(number,))
+    p.start()
+    p.join()
+
+    print(number.value)
+```
+
+Output:
+
+```text
+20
+```
+
+The child modifies the shared value, unlike an ordinary global variable.
+
+If multiple processes concurrently perform `number.value += 10`, synchronization may be required.
+
+### 2.8 SharedMemory – Deep Internals
+
+1. SharedMemory creates or attaches to a named shared memory block.
+2. Multiple processes can access the same underlying memory.
+3. `.buf` exposes the block through a memoryview.
+4. Shared memory stores bytes, not arbitrary Python objects directly.
+5. Applications must agree on the data layout and interpretation.
+6. Synchronization is still necessary when multiple processes write to the same region.
+7. `close()` closes the current process's handle.
+8. `unlink()` removes the underlying shared-memory block.
+9. Closing and unlinking are two different operations.
+10. The block should be unlinked once when it is no longer needed.
+
+**Example:**
+
+```python
+from multiprocessing import shared_memory
+
+shm = shared_memory.SharedMemory(create=True, size=10)
+
+shm.buf[0] = 65
+print(shm.buf[0])
+
+shm.close()
+shm.unlink()
+```
+
+Output:
+
+```text
+65
+```
+
+- `close()` = close your handle.
+- `unlink()` = remove the shared memory resource.
+
+### 2.9 Pickling – Why Multiprocessing Fails
+
+1. Pickling converts Python objects into a serialized representation.
+2. Multiprocessing commonly uses pickle to transfer arguments and results between processes.
+3. Worker functions generally need to be defined at module level for standard multiprocessing workflows.
+4. Lambda functions and locally defined functions are generally unsuitable for standard pickle-based process transfer.
+5. Objects containing unpicklable resources may also fail during transfer.
+6. Under `spawn`, the child must be able to import the worker's defining module.
+7. Large serialized objects can create significant performance overhead.
+
+**Example:**
+
+```python
+from multiprocessing import Process
+
+def worker():
+    print("Hello")
+
+if __name__ == "__main__":
+    p = Process(target=worker)
+    p.start()
+    p.join()
+```
+
+A top-level worker function is the safer approach than using a lambda or locally defined function.
+
+### 2.10 Pool vs ProcessPoolExecutor
+
+1. A process pool reuses a limited number of worker processes.
+2. This avoids creating a new process for every individual task.
+3. `map()` returns results in input order.
+4. `imap()` provides lazy, ordered iteration.
+5. `imap_unordered()` allows results to arrive in completion order.
+6. `apply()` submits one task and waits for its result.
+7. `apply_async()` submits work asynchronously.
+8. `ProcessPoolExecutor` provides a Future-based interface.
+9. Worker functions and arguments still need to satisfy multiprocessing serialization requirements.
+10. Creating too many processes can increase memory usage and context-switching overhead instead of improving performance.
+
+| Pool | ProcessPoolExecutor |
+|---|---|
+| `map()` | `map()` |
+| `apply_async()` | `submit()` |
+| AsyncResult | Future |
+| `close()` and `join()` | `shutdown()` |
+| `terminate()` | Executor shutdown/cancellation mechanisms |
+
+---
+
+## 3. Asynchronous Programming – Deep Internals
+
+### 3.1 `async def` Does Not Immediately Execute the Function
+
+1. `async def` defines a coroutine function.
+2. Calling that function creates a coroutine object.
+3. Creating a coroutine object does not automatically execute its body.
+4. A coroutine must be awaited or scheduled to execute.
+5. A coroutine can suspend and later resume its execution.
+
+**Example:**
+
+```python
+async def greet():
+    print("Hello")
+
+result = greet()
+print(result)
+```
+
+Output resembles:
+
+```text
+<coroutine object greet at ...>
+```
+
+`Hello` is not printed because the coroutine body has not been executed.
+
+### 3.2 Coroutine vs Task vs Future
+
+| Concept | Internal Meaning |
+|---|---|
+| Coroutine | Represents an asynchronous computation |
+| Task | Schedules and manages a coroutine in the event loop |
+| Future | Represents a result that may become available later |
+
+**Important Points:**
+
+1. A coroutine is not automatically a running task.
+2. `asyncio.create_task()` schedules a coroutine as a Task.
+3. A Task is a Future-like object.
+4. A Future represents an eventual result or exception.
+5. `await` can await a coroutine, Task or other awaitable.
+
+**Example:**
+
+```python
+async def task():
+    return 100
+
+coro = task()
+```
+
+The coroutine has been created, not scheduled.
+
+Compare:
+
+```python
+task_obj = asyncio.create_task(task())
+```
+
+The second operation schedules the coroutine for execution, assuming it is called inside a running event loop.
+
+### 3.3 Event Loop
+
+1. The event loop schedules and executes asynchronous tasks.
+2. In the usual asyncio model, multiple coroutines cooperate on one event-loop thread.
+3. A coroutine runs until it completes, raises an exception or suspends at an actual suspension point.
+4. When a coroutine awaits an operation that is not yet complete, it can yield control to the event loop.
+5. The event loop can then execute another eligible task.
+6. When the awaited operation completes, the suspended coroutine becomes eligible to resume.
+7. Asyncio concurrency is cooperative, not automatic CPU parallelism.
+8. If one coroutine executes blocking code, the entire event-loop thread can become blocked.
+
+**Execution Flow:**
+
+```text
+Event Loop
+    |
+    |-- Task A starts
+    |-- Task A reaches await
+    |-- Task A suspends
+    |
+    |-- Task B starts
+    |-- Task B reaches await
+    |-- Task B suspends
+    |
+    |-- Task A becomes ready
+    |-- Task A resumes
+    |
+    |-- Task B becomes ready
+    |-- Task B resumes
+```
+
+### 3.4 `await` – Internal Behaviour
+
+1. `await` is used inside asynchronous functions to wait for an awaitable.
+2. It suspends the current coroutine when the awaited operation cannot immediately complete.
+3. It gives the event loop an opportunity to execute other eligible work.
+4. It does not create a new thread.
+5. It does not create a new process.
+6. It does not automatically make a synchronous function non-blocking.
+7. It does not guarantee that another task will run if the awaited operation completes immediately.
+
+**Comparison:**
+
+```python
+import time
+
+time.sleep(2)
+```
+
+Blocks the calling thread.
+
+```python
+await asyncio.sleep(2)
+```
+
+Suspends the current coroutine and allows the event loop to execute other tasks.
+
+### 3.5 `asyncio.run()`
+
+1. Provides the normal entry point for running an asyncio program.
+2. Creates and manages an event loop.
+3. Runs the supplied coroutine until completion.
+4. Handles event-loop shutdown.
+5. Closes the loop after execution.
+6. It should not be called when another event loop is already running in the same thread.
+
+**Example:**
+
+```python
+import asyncio
+
+async def main():
+    print("Running")
+
+asyncio.run(main())
+```
+
+`run()` manages top-level program execution, while `create_task()` schedules a coroutine inside an already-running event loop.
+
+### 3.6 `gather()` vs `create_task()`
+
+1. `gather()` coordinates multiple awaitables and collects their results.
+2. Results are returned in the same order as the supplied awaitables, not completion order.
+3. `create_task()` schedules an individual coroutine and returns a Task.
+4. A Task can be awaited later.
+5. `gather()` does not mean CPU parallelism.
+6. Default `gather()` exception behaviour is important: an exception is propagated, while other submitted awaitables are not automatically cancelled merely because one raises.
+
+**Example:**
+
+```python
+import asyncio
+
+async def task(n):
+    await asyncio.sleep(n)
+    return n
+
+async def main():
+    result = await asyncio.gather(
+        task(3),
+        task(1),
+        task(2)
+    )
+
+    print(result)
+
+asyncio.run(main())
+```
+
+Output:
+
+```text
+[3, 1, 2]
+```
+
+Even though the second task finishes first, results preserve the input order.
+
+### 3.7 Blocking the Event Loop
+
+1. Synchronous blocking operations inside a coroutine block the event-loop thread.
+2. Other coroutines cannot make progress while that thread is blocked.
+3. `time.sleep()` is a classic example.
+4. Blocking network calls can create the same problem.
+5. Use asynchronous libraries for asynchronous integrations.
+6. Use `asyncio.to_thread()` to move blocking synchronous functions into a worker thread.
+7. Use a process pool for CPU-intensive Python computations when parallelism is needed.
+
+**Example:**
+
+```python
+import asyncio
+import time
+
+async def task1():
+    time.sleep(3)
+
+async def task2():
+    print("Task 2 running")
+    await asyncio.sleep(1)
+```
+
+Even though Task 2 is asynchronous, it cannot run while Task 1 blocks the event-loop thread.
+
+**Correct approach for blocking work:**
+
+```python
+await asyncio.to_thread(blocking_function)
+```
+
+### 3.8 Async Libraries
+
+1. `async def` alone does not make every operation asynchronous.
+2. The underlying library must support asynchronous operations.
+3. `aiohttp` provides asynchronous HTTP functionality.
+4. `aiofiles` provides asynchronous interfaces for file operations.
+5. `aiofiles` generally delegates file operations to a thread pool rather than providing native non-blocking disk I/O.
+6. Ordinary Python file operations are generally synchronous.
+
+**Example:**
+
+```python
+async def fetch(url):
+    async with session.get(url) as response:
+        return await response.text()
+```
+
+The HTTP client itself must support asynchronous operations.
+
+### 3.9 Async Lock vs Threading Lock
+
+| Concept | `threading.Lock` | `asyncio.Lock` |
+|---|---|---|
+| Designed for | Threads | Coroutines |
+| Acquisition | `acquire()` | `await acquire()` |
+| Context manager | `with` | `async with` |
+| Thread safety | Thread synchronization | Not thread-safe |
+| Waiting | Blocks calling thread | Suspends coroutine |
+
+**Important:**
+
+1. `asyncio.Lock` coordinates coroutines within an event loop.
+2. It is not a replacement for `threading.Lock`.
+3. `asyncio.Semaphore` controls concurrent coroutine access.
+4. Use the synchronization primitive appropriate to the concurrency model.
+
+### 3.10 TaskGroup – Structured Concurrency
+
+1. `TaskGroup` manages a group of related asynchronous tasks.
+2. Child tasks are created using `group.create_task()`.
+3. Exiting the TaskGroup context waits for its child tasks to finish.
+4. If a child task fails, the group initiates cancellation of the remaining tasks.
+5. Exceptions can be reported as an exception group.
+6. It provides more structured task lifetime and failure management.
+
+**Example:**
+
+```python
+async with asyncio.TaskGroup() as group:
+    group.create_task(worker(1))
+    group.create_task(worker(2))
+    group.create_task(worker(3))
+```
+
+The TaskGroup context does not finish until its child tasks have completed or the failure/cancellation process has been handled.
+
+### 3.11 Cancellation and Timeout
+
+1. Async tasks can be cancelled.
+2. Cancellation is generally delivered to a coroutine at an await point.
+3. A coroutine can perform cleanup using `try/finally`.
+4. Cancellation should normally be propagated after cleanup.
+5. `asyncio.wait_for()` applies a timeout to an awaited operation.
+6. `asyncio.wait()` allows waiting according to conditions such as first completion or all completion.
+7. A timeout does not mean arbitrary synchronous blocking code can be forcibly interrupted.
+
+**Example:**
+
+```python
+async def worker():
+    try:
+        await asyncio.sleep(10)
+    finally:
+        print("Cleanup executed")
+```
+
+The `finally` block is important for releasing resources during cancellation.
+
+---
+
+## 4. Concurrency and Parallelism
+
+### 4.1 Concurrency vs Parallelism
+
+| Concurrency | Parallelism |
+|---|---|
+| Multiple tasks make progress during overlapping periods | Multiple tasks execute at the same instant |
+| Does not require multiple CPU cores | Usually involves multiple execution resources |
+| Can happen through asyncio | Can happen through multiprocessing |
+| Tasks may take turns | Tasks can execute simultaneously |
+
+Concurrency is about dealing with multiple tasks; parallelism is about executing multiple tasks simultaneously.
+
+### 4.2 Threading vs Multiprocessing vs Asyncio
+
+| Feature | Threading | Multiprocessing | Asyncio |
+|---|---|---|---|
+| Execution unit | Thread | Process | Coroutine/Task |
+| Memory | Shared | Separate by default | Shared event-loop process |
+| CPU parallelism | Limited by conventional GIL | Yes | No, not by itself |
+| Scheduling | OS threads | OS processes | Event loop |
+| Communication | Shared objects | IPC | Awaitables/queues |
+| Main risk | Race conditions | IPC overhead | Blocking event loop |
+| Typical use | I/O-bound | CPU-bound | High-concurrency I/O |
+
+### 4.3 Important Distinctions
+
+**1. `time.sleep()` vs `asyncio.sleep()`**
+
+- `time.sleep()` blocks the calling thread.
+- `asyncio.sleep()` suspends the current coroutine.
+
+**2. Lock vs Semaphore**
+
+- Lock allows one holder at a time.
+- Semaphore allows a limited number of simultaneous holders.
+
+**3. Shared Memory vs Manager**
+
+- Shared memory provides direct access to common memory.
+- Manager provides proxy-based access to shared Python objects through a manager server process.
+
+---
+
+## 5. Important Examples and Their Concepts
+
+| Example | Concept |
+|---|---|
+| Two threads read the same balance and overwrite each other's updates | Lost update |
+| A method acquires RLock and calls another method that acquires the same RLock | Reentrant locking |
+| Two threads perform heavy Python calculations in conventional CPython | CPU-bound threading limitation due to GIL |
+| Child changes a global variable to 50, but parent still has 10 | Separate process address spaces |
+| Child imports the main module and unguarded process creation executes again | Spawn and main guard |
+| Standard multiprocessing cannot generally pickle a lambda | Serialization and importability |
+| Closing a shared-memory handle does not unlink the resource | Resource lifecycle |
+| Calling `async def` returns a coroutine object without automatically executing its body | Coroutine creation vs execution |
+| Calling `time.sleep()` inside a coroutine prevents other coroutines from progressing | Cooperative scheduling |
+| Tasks finish in different orders, but `gather()` returns results in input order | Completion order vs result order |
+
+---
+
