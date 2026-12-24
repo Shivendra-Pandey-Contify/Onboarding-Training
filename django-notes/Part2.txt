@@ -1,0 +1,702 @@
+# Django Tutorial – Part 2: Database Setup, Models, ORM and Admin
+
+## 1. Database Setup
+
+- Django database configuration is defined in `settings.py` inside the `DATABASES` setting.
+- Django supports multiple databases, including SQLite, PostgreSQL, MySQL and Oracle.
+- SQLite is the default database and is useful for simple projects.
+- PostgreSQL is a good choice for real-world applications because it supports scalable and production-oriented database workflows.
+- `TIME_ZONE` defines the project's time zone.
+- `USE_TZ` controls Django's time-zone-aware datetime handling.
+
+### INSTALLED_APPS
+
+`INSTALLED_APPS` contains the Django applications activated in a project.
+
+Default Django applications:
+
+- `django.contrib.admin` – Admin interface.
+- `django.contrib.auth` – Authentication and user management.
+- `django.contrib.contenttypes` – Content type framework.
+- `django.contrib.sessions` – Session management.
+- `django.contrib.messages` – Temporary notification messages.
+- `django.contrib.staticfiles` – Static file management.
+
+Important points:
+
+- Django applications are reusable and can be included in multiple projects.
+- Some installed applications require database tables.
+- `python manage.py migrate` creates the database tables required by installed applications.
+- Migrations are applied only for applications included in `INSTALLED_APPS`.
+
+## 2. Django Models
+
+A model is a Python class that defines the structure and behavior of the data stored in the database.
+
+- Every Django model inherits from `django.db.models.Model`.
+- A model generally represents a database table.
+- Model attributes represent database fields/columns.
+- Django uses model definitions to generate database schemas and database-access APIs.
+- Models act as the single source of truth for the application's data structure.
+- Django follows the DRY (Don't Repeat Yourself) principle: define the data structure once and derive database changes from it.
+
+### Example: Question and Choice Models
+
+```python
+from django.db import models
+
+
+class Question(models.Model):
+    question_text = models.CharField(max_length=200)
+    pub_date = models.DateTimeField("date published")
+
+
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE
+    )
+    choice_text = models.CharField(max_length=200)
+    votes = models.IntegerField(default=0)
+```
+
+### Important Field Types
+
+- `CharField` – Stores character/string data. Requires `max_length`.
+- `DateTimeField` – Stores date and time.
+- `IntegerField` – Stores integer values.
+- `ForeignKey` – Defines a many-to-one relationship between models.
+
+### Field Arguments
+
+- `max_length=200` specifies the maximum length of a character field.
+- `default=0` specifies the default value when one is not supplied.
+- The first positional argument of a field can provide a human-readable name.
+
+Example:
+
+```python
+pub_date = models.DateTimeField("date published")
+```
+
+Here:
+- `pub_date` is the machine-readable field name used in Python and as the database column name by default.
+- `"date published"` is the human-readable field label.
+
+### ForeignKey Relationship
+
+```python
+question = models.ForeignKey(
+    Question,
+    on_delete=models.CASCADE
+)
+```
+
+- Each Choice belongs to one Question.
+- One Question can have multiple Choices.
+- This represents a many-to-one relationship from Choice to Question.
+- `on_delete=models.CASCADE` means deleting a Question also deletes its associated Choices.
+
+Django supports three common database relationships:
+
+- Many-to-one: `ForeignKey`
+- Many-to-many: `ManyToManyField`
+- One-to-one: `OneToOneField`
+
+## 3. Activating a Django App
+
+Creating models is not enough. Django must know that the application is part of the project.
+
+Add the app configuration class to `INSTALLED_APPS` in `settings.py`.
+
+```python
+INSTALLED_APPS = [
+    "polls.apps.PollsConfig",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+```
+
+The `PollsConfig` class is defined in `polls/apps.py`.
+
+Its dotted Python import path is:
+
+```python
+polls.apps.PollsConfig
+```
+
+Django applications are pluggable, meaning they can be reused across different projects.
+
+## 4. Django Migrations
+
+Migrations are files that record changes made to Django models and describe how the database schema should change.
+
+They maintain the history of model/database schema changes.
+
+### Three-step migration workflow
+
+1. Change models in `models.py`.
+2. Generate migration files using `makemigrations`.
+3. Apply migrations to the database using `migrate`.
+
+### Commands
+
+Generate migrations:
+
+```bash
+python manage.py makemigrations polls
+```
+
+Apply migrations:
+
+```bash
+python manage.py migrate
+```
+
+Check the project for common problems:
+
+```bash
+python manage.py check
+```
+
+Inspect the SQL generated by a migration:
+
+```bash
+python manage.py sqlmigrate polls 0001
+```
+
+### Important Differences
+
+`makemigrations`:
+- Detects changes in models.
+- Generates migration files.
+- Does not apply those changes to the database.
+
+`migrate`:
+- Applies unapplied migrations.
+- Updates the actual database schema.
+- Synchronizes the database with the migration history.
+
+### Migration Tracking
+
+- Migration files are stored inside an app's `migrations/` directory.
+- Django tracks applied migrations in the `django_migrations` database table.
+- Django checks this table to determine which migrations still need to be applied.
+- Migration files are designed to be human-readable and editable.
+- Migrations should be committed to version control and shared with the application.
+- Other developers and production environments can use the same migration files to update their databases.
+- Migrations allow database schemas to evolve without deleting the database and recreating tables from scratch.
+
+Important: Creating a migration and applying a migration are two separate operations.
+
+## 5. Django ORM – Object Relational Mapper
+
+Django provides an ORM (Object Relational Mapper) that allows developers to interact with database records using Python objects instead of writing SQL queries manually.
+
+The ORM provides a database-access API through model classes.
+
+### Opening Django Shell
+
+```bash
+python manage.py shell
+```
+
+Why use `manage.py shell` instead of regular Python?
+
+- `manage.py` sets the `DJANGO_SETTINGS_MODULE` environment variable.
+- This tells Django where the project settings are located.
+- The Django shell initializes the project environment.
+- Models from installed applications are automatically imported in the tutorial's shell setup.
+
+### Creating and Saving Objects
+
+```python
+from django.utils import timezone
+
+q = Question(
+    question_text="What's new?",
+    pub_date=timezone.now()
+)
+
+q.save()
+```
+
+Important:
+- Creating a model instance does not automatically insert it into the database.
+- Calling `save()` explicitly persists the object.
+- `timezone.now()` returns a timezone-aware datetime when Django's time-zone support is enabled.
+- Use Django's timezone utilities instead of `datetime.datetime.now()` for timezone-aware Django applications.
+
+### Accessing Object Attributes
+
+```python
+q.id
+q.question_text
+q.pub_date
+```
+
+- Model fields can be accessed and modified like normal Python attributes.
+- Django automatically provides a primary key field called `id` when one is not explicitly defined.
+- The primary key uniquely identifies a database record.
+
+### Updating an Object
+
+```python
+q.question_text = "What's up?"
+q.save()
+```
+
+Changing an object's Python attribute does not automatically update the database. Call `save()` to persist the changes.
+
+### Retrieving All Records
+
+```python
+Question.objects.all()
+```
+
+- `objects` is the default model manager.
+- `all()` returns a QuerySet containing all matching records.
+- A QuerySet represents a collection of database records.
+
+### Adding __str__() to Models
+
+Without `__str__()`, Django displays an unhelpful representation such as:
+
+```text
+<Question: Question object (1)>
+```
+
+Add `__str__()` to models:
+
+```python
+class Question(models.Model):
+    question_text = models.CharField(max_length=200)
+    pub_date = models.DateTimeField("date published")
+
+    def __str__(self):
+        return self.question_text
+
+
+class Choice(models.Model):
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    choice_text = models.CharField(max_length=200)
+    votes = models.IntegerField(default=0)
+
+    def __str__(self):
+        return self.choice_text
+```
+
+Benefits:
+- Provides readable object representations.
+- Makes the interactive shell output easier to understand.
+- Improves how model objects are represented throughout Django Admin.
+
+Important: Implement meaningful `__str__()` methods in application models.
+
+### Adding Custom Model Methods
+
+Django models can contain custom Python methods to define behavior associated with their data.
+
+Example:
+
+```python
+import datetime
+
+from django.db import models
+from django.utils import timezone
+
+
+class Question(models.Model):
+    question_text = models.CharField(max_length=200)
+    pub_date = models.DateTimeField("date published")
+
+    def __str__(self):
+        return self.question_text
+
+    def was_published_recently(self):
+        return self.pub_date >= timezone.now() - datetime.timedelta(days=1)
+```
+
+`was_published_recently()` checks whether a Question was published within the last 24 hours.
+
+- `datetime.timedelta(days=1)` represents a duration of one day.
+- `timezone.now()` returns the current timezone-aware datetime.
+- Custom model methods allow application-specific behavior to live alongside the relevant data.
+
+After modifying model methods, restart the Django shell to load the updated model definitions.
+
+## 6. Django ORM Query Operations
+
+### Get All Records
+
+```python
+Question.objects.all()
+```
+
+### Filter Records
+
+```python
+Question.objects.filter(id=1)
+
+Question.objects.filter(
+    question_text__startswith="What"
+)
+```
+
+`filter()` returns a QuerySet containing records matching the given conditions.
+
+### Get a Single Record
+
+```python
+Question.objects.get(id=1)
+```
+
+`get()` retrieves a single matching object.
+
+Important:
+- `get()` raises `Model.DoesNotExist` if no matching record exists.
+- It raises `Model.MultipleObjectsReturned` if multiple records match.
+- Use `get()` when exactly one object is expected.
+
+### Primary Key Shortcut
+
+```python
+Question.objects.get(pk=1)
+```
+
+`pk` is Django's shortcut for the model's primary key field.
+
+For the default primary key:
+
+```python
+Question.objects.get(pk=1)
+```
+
+is equivalent to:
+
+```python
+Question.objects.get(id=1)
+```
+
+Using `pk` is useful because it works even if the primary key field has a different name.
+
+### Date-Based Lookup
+
+```python
+from django.utils import timezone
+
+current_year = timezone.now().year
+
+Question.objects.get(
+    pub_date__year=current_year
+)
+```
+
+Django supports field lookups using keyword arguments and double underscores.
+
+Example:
+
+```python
+question_text__startswith="What"
+```
+
+The double underscore separates the field name from the lookup operation.
+
+## 7. Working with ForeignKey Relationships
+
+Given:
+
+```python
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE
+    )
+```
+
+Django automatically provides relationship access in both directions.
+
+### Access Choices from a Question
+
+```python
+q = Question.objects.get(pk=1)
+
+q.choice_set.all()
+```
+
+`choice_set` is the default reverse relationship manager created by Django for accessing related Choice objects from a Question.
+
+### Create Related Objects
+
+```python
+q.choice_set.create(
+    choice_text="Not much",
+    votes=0
+)
+
+q.choice_set.create(
+    choice_text="The sky",
+    votes=0
+)
+```
+
+The `create()` method:
+- Creates a new model object.
+- Saves it to the database.
+- Associates it with the Question.
+- Returns the newly created object.
+
+### Store the Created Object
+
+```python
+c = q.choice_set.create(
+    choice_text="Just hacking again",
+    votes=0
+)
+```
+
+### Access the Parent Object from Choice
+
+```python
+c.question
+```
+
+Returns the Question associated with that Choice.
+
+### Access Related Objects from Question
+
+```python
+q.choice_set.all()
+```
+
+Returns all Choices associated with that Question.
+
+### Count Related Objects
+
+```python
+q.choice_set.count()
+```
+
+Returns the number of associated Choice records.
+
+### Filter Through Relationships
+
+```python
+Choice.objects.filter(
+    question__pub_date__year=current_year
+)
+```
+
+Important:
+- Django ORM automatically follows model relationships.
+- Double underscores (`__`) separate relationship names and field lookups.
+- Relationship lookups can traverse multiple model relationships.
+- This allows filtering records using fields belonging to related models without manually writing SQL joins.
+
+### Delete Objects
+
+```python
+c = q.choice_set.filter(
+    choice_text__startswith="Just hacking"
+)
+
+c.delete()
+```
+
+`delete()` removes the matching records from the database.
+
+Important: Be careful with deletion because it permanently removes the selected database records unless a transaction or backup allows recovery.
+
+## 8. Django Admin
+
+Django Admin is an automatically generated interface for authorized staff to add, view, modify and delete application data.
+
+Key philosophy:
+- Admin interfaces are repetitive and time-consuming to build manually.
+- Django automatically generates admin interfaces from registered models.
+- The admin is intended for site managers and authorized staff, not ordinary public visitors.
+- It separates content management from the public-facing application.
+
+### Creating a Superuser
+
+Command:
+
+```bash
+python manage.py createsuperuser
+```
+
+Django asks for:
+- Username
+- Email address
+- Password
+- Password confirmation
+
+A superuser has the highest level of Django permissions by default.
+
+Important:
+- Never hardcode administrator passwords in source code.
+- Never commit credentials to Git.
+- Use secure credentials and protect admin access in production.
+
+### Starting the Development Server
+
+```bash
+python manage.py runserver
+```
+
+Default local development URL:
+
+```text
+http://127.0.0.1:8000/
+```
+
+Django Admin URL:
+
+```text
+http://127.0.0.1:8000/admin/
+```
+
+Log in using the superuser credentials.
+
+### Default Admin Models
+
+Django's authentication framework provides built-in admin sections such as:
+
+- Users
+- Groups
+
+These are provided by `django.contrib.auth`.
+
+### Registering a Model in Admin
+
+Creating a model does not automatically make it visible in the admin interface.
+
+Register it in `polls/admin.py`:
+
+```python
+from django.contrib import admin
+from .models import Question
+
+admin.site.register(Question)
+```
+
+After registration:
+- Django displays Question in the admin index.
+- Staff can view existing Question records.
+- Staff can add new Question records.
+- Staff can edit and delete Question records.
+
+### Admin Change List and Change Form
+
+Change list page:
+- Displays records of a registered model.
+- Allows staff to select a record for editing.
+
+Change form:
+- Displays the selected object's fields.
+- Allows staff to update its data.
+- Is automatically generated from the model definition.
+
+### Automatic Form Generation
+
+Django Admin automatically maps model field types to suitable HTML form widgets.
+
+Examples:
+- `CharField` → Text input.
+- `DateTimeField` → Date/time input widgets.
+
+DateTimeField admin widgets provide:
+- A Today shortcut for dates.
+- A calendar popup.
+- A Now shortcut for times.
+- A popup with commonly entered times.
+
+### Admin Save Options
+
+- Save – Saves changes and returns to the change-list page.
+- Save and continue editing – Saves changes and reloads the current object's form.
+- Save and add another – Saves the current object and opens a blank form for another object.
+- Delete – Opens a confirmation page before deleting the object.
+
+### Admin History
+
+The History option displays changes made to an object through Django Admin.
+
+It records:
+- The timestamp of the change.
+- The username of the person who made the change.
+- The type of change.
+
+This helps administrators review changes made to managed data.
+
+## 9. Important Commands – Quick Reference
+
+```bash
+# Apply database migrations
+python manage.py migrate
+
+# Generate migration files
+python manage.py makemigrations
+
+# Generate migrations for a specific app
+python manage.py makemigrations polls
+
+# Inspect SQL for a migration
+python manage.py sqlmigrate polls 0001
+
+# Check project configuration
+python manage.py check
+
+# Open Django interactive shell
+python manage.py shell
+
+# Create an admin superuser
+python manage.py createsuperuser
+
+# Start development server
+python manage.py runserver
+```
+
+## 10. Important Takeaways for Django Development
+
+1. `settings.py` controls important project configuration, including databases, time zones and installed applications.
+2. `INSTALLED_APPS` tells Django which applications are active in a project.
+3. Models define the application's data structure and behavior.
+4. Model fields determine the type and properties of database columns.
+5. Relationships between models are defined using fields such as `ForeignKey`, `ManyToManyField` and `OneToOneField`.
+6. `makemigrations` generates migration files; `migrate` applies them to the database.
+7. Migration files should be committed to version control.
+8. Django ORM provides Python-based database operations through model managers and QuerySets.
+9. `save()` persists changes to an existing or newly created model instance.
+10. `all()`, `filter()` and `get()` are fundamental ORM retrieval methods.
+11. `pk` provides a generic way to access a model's primary key.
+12. `__str__()` provides readable model representations and improves admin usability.
+13. Custom model methods encapsulate behavior related to model data.
+14. Django automatically creates reverse relationship accessors such as `choice_set`.
+15. Double underscores enable field lookups and relationship traversal.
+16. `delete()` removes database records.
+17. Django Admin automatically generates data-management interfaces from registered models.
+18. Models must be registered in `admin.py` to appear in Django Admin.
+19. `createsuperuser` creates an administrative account.
+20. Django Admin is designed for authorized staff, not public website visitors.
+
+## 11. Practical Development Workflow from Part 2
+
+Whenever a new model or model change is introduced:
+
+1. Define or update the model in `models.py`.
+2. Ensure the application is included in `INSTALLED_APPS`.
+3. Run `python manage.py makemigrations`.
+4. Review the generated migration when appropriate.
+5. Run `python manage.py migrate`.
+6. Use `python manage.py shell` to test ORM operations.
+7. Add meaningful `__str__()` methods to models.
+8. Register models in `admin.py` when they need admin management.
+9. Test model creation, retrieval, updating and deletion.
+10. Commit model changes and their migration files to version control.
+
+These fundamentals are used throughout Django projects, including database design, application development, data management, and backend development.
