@@ -1,0 +1,1073 @@
+# Django Tutorial Part 3 — Views, URL Routing and Templates
+
+## 1. Django Views
+
+- A View is a Python function or class responsible for processing an HTTP request and returning an HTTP response.
+- Django uses views to handle application logic and determine what response should be returned to the client.
+- A view must return an `HttpResponse` object or raise an appropriate exception.
+- Django does not require every view to use a template or database. A view can return HTML, JSON, XML, PDF, files, etc.
+
+### Common types of views
+- Index View: Displays a collection of records.
+- Detail View: Displays a particular record.
+- Results View: Displays calculated or stored results.
+- Action View: Processes an operation such as voting, submitting a form, or updating data.
+
+### Example
+```python
+from django.http import HttpResponse
+
+def detail(request, question_id):
+    return HttpResponse(f"Question ID: {question_id}")
+```
+
+### Important parameters
+
+1. `request`
+   - Automatically supplied by Django.
+   - Represents the incoming HTTP request.
+   - It is an instance of `HttpRequest`.
+   - Contains information such as HTTP method, URL, headers, query parameters and submitted data.
+
+2. `question_id`
+   - A URL parameter extracted by Django.
+   - Passed to the view as a keyword argument.
+   - Its name must match the parameter captured in the URL pattern.
+
+---
+
+## 2. Django Request-Response Lifecycle
+
+Understand this complete execution flow:
+
+1. Browser sends an HTTP request.
+2. Django identifies the project's root URLconf using `ROOT_URLCONF`.
+3. Django checks URL patterns in order.
+4. The matching URL pattern identifies the application URLconf and view.
+5. Django calls the view with the `HttpRequest` object and captured URL parameters.
+6. The view executes application logic.
+7. The view may retrieve or modify database records through models and ORM.
+8. The view may pass data to a template through a context dictionary.
+9. Django renders the template into HTML.
+10. The view returns an `HttpResponse`.
+11. Django sends the HTTP response to the browser.
+
+Architecture:
+
+Browser → URL Dispatcher → View → Model/ORM → Database
+
+View → Context → Template → Rendered HTML → HttpResponse → Browser
+
+Important responsibilities:
+- URLconf: Determines which view should execute.
+- View: Handles request processing and application logic.
+- Model: Represents database structure and data operations.
+- Template: Handles presentation.
+- HttpResponse: Represents the response returned to the client.
+
+---
+
+## 3. URL Configuration (URLconf)
+
+- URLconf is a Python module that maps URL patterns to their corresponding views.
+- Django uses URLconfs to determine which view should handle an incoming request.
+- The project's main URLconf is specified through `ROOT_URLCONF`.
+- URL patterns are evaluated in order.
+- Django uses the first matching pattern.
+
+### Defining URL patterns
+
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("<int:question_id>/", views.detail, name="detail"),
+    path("<int:question_id>/results/", views.results, name="results"),
+    path("<int:question_id>/vote/", views.vote, name="vote"),
+]
+```
+
+### path() arguments
+
+`path(route, view, kwargs=None, name=None)`
+
+- `route`: URL pattern to match.
+- `view`: View function or class-based view to execute.
+- `kwargs`: Optional additional keyword arguments passed to the view.
+- `name`: Unique identifier used to reference the URL elsewhere.
+
+### URL converters
+
+Syntax:
+```python
+<int:question_id>
+```
+
+- `< >`: Captures a section of the URL.
+- `int`: Specifies the URL converter.
+- `question_id`: Name of the captured parameter.
+- `:`: Separates the converter from the parameter name.
+
+Built-in converters:
+
+| Converter | Purpose |
+|---|---|
+| str | Matches non-empty strings excluding `/` |
+| int | Matches positive integers |
+| slug | Matches letters, numbers, hyphens and underscores |
+| uuid | Matches UUID values |
+| path | Matches non-empty strings including `/` |
+
+### URL dispatching across project and application URLconfs
+
+Project URLconf:
+```python
+from django.urls import include, path
+
+urlpatterns = [
+    path("polls/", include("polls.urls")),
+]
+```
+
+Application URLconf:
+```python
+path("<int:question_id>/", views.detail, name="detail")
+```
+
+For a request:
+```text
+/polls/34/
+```
+
+Django processes it as follows:
+
+1. Project URLconf matches `polls/`.
+2. Django removes the matched prefix.
+3. Remaining path is `34/`.
+4. Django forwards it to `polls.urls`.
+5. Application URLconf matches `<int:question_id>/`.
+6. Django invokes:
+
+```python
+detail(request, question_id=34)
+```
+
+Important:
+- `include()` delegates URL resolution to another URLconf.
+- Captured URL parameters are passed to the matched view as keyword arguments.
+- The parameter name in the URL pattern must match the view's expected argument name.
+
+---
+
+## 4. Django ORM Inside Views
+
+Views can retrieve database records using Django's ORM.
+
+Example:
+```python
+latest_question_list = Question.objects.order_by("-pub_date")[:5]
+```
+
+Understanding the query:
+
+1. `Question.objects`
+   - Accesses the model manager.
+   - The manager provides the interface for database operations.
+
+2. `order_by("-pub_date")`
+   - Sorts records by publication date in descending order.
+   - `pub_date`: Ascending order.
+   - `-pub_date`: Descending order.
+
+3. `[:5]`
+   - Limits the result to five records.
+   - QuerySet slicing is translated into database-level limiting when possible.
+
+Equivalent SQL conceptually:
+```sql
+SELECT *
+FROM polls_question
+ORDER BY pub_date DESC
+LIMIT 5;
+```
+
+### QuerySet slicing
+
+- QuerySets are lazy.
+- Constructing a QuerySet does not normally execute the database query immediately.
+- Operations such as iteration, evaluation, conversion to a list, or accessing certain results trigger query execution.
+- Slicing a QuerySet with a limit generally produces a limited QuerySet rather than retrieving every record first.
+
+### Extracting values
+
+```python
+[q.question_text for q in latest_question_list]
+```
+
+- Uses list comprehension to extract the `question_text` attribute from every Question object.
+
+```python
+", ".join(question_texts)
+```
+
+- Joins strings into a single comma-separated string.
+
+Important:
+Keep database operations and business logic in views/services/models as appropriate, and presentation in templates rather than generating complex HTML inside Python views.
+
+---
+
+## 5. Django Templates
+
+- Templates separate presentation logic from Python application logic.
+- Templates are generally HTML files containing variables and template instructions.
+- Django renders templates by combining them with context data.
+- Templates can display database data without embedding HTML generation inside views.
+
+Example:
+
+Instead of:
+```python
+return HttpResponse("<h1>Welcome</h1>")
+```
+
+Use an HTML template and render it through Django.
+
+### Template discovery
+
+Django template configuration is defined in `settings.py` under `TEMPLATES`.
+
+Important settings:
+
+```python
+"BACKEND": "django.template.backends.django.DjangoTemplates",
+"DIRS": [],
+"APP_DIRS": True,
+```
+
+- `BACKEND`: Specifies the template engine.
+- `DIRS`: Defines additional project-level template directories.
+- `APP_DIRS=True`: Enables searching for templates inside installed applications' `templates` directories.
+
+Django's app-directory template loader searches installed applications for templates.
+
+### Template directory structure
+
+```text
+polls/
+    templates/
+        polls/
+            index.html
+            detail.html
+```
+
+Full path:
+```text
+polls/templates/polls/index.html
+polls/templates/polls/detail.html
+```
+
+Template reference:
+```python
+"polls/index.html"
+```
+
+### Template namespacing
+
+- Each application should keep its templates inside a directory named after the application.
+- This prevents template-name collisions between applications.
+- Django loads the first matching template it finds according to configured loader order.
+- Namespacing makes template identification predictable.
+
+Example:
+```text
+polls/templates/polls/index.html
+blog/templates/blog/index.html
+news/templates/news/index.html
+```
+
+---
+
+## 6. Django Template Language (DTL)
+
+DTL is Django's built-in template language.
+
+Important syntax:
+
+| Syntax | Purpose |
+|---|---|
+| `{{ variable }}` | Displays a variable's value |
+| `{% if %}` | Starts a conditional |
+| `{% else %}` | Alternative branch |
+| `{% endif %}` | Ends a conditional |
+| `{% for %}` | Starts a loop |
+| `{% endfor %}` | Ends a loop |
+| `{% empty %}` | Displays content when a loop has no items |
+| `{% url %}` | Generates a URL using URL configuration |
+
+### Example
+
+```html
+{% if latest_question_list %}
+    <ul>
+        {% for question in latest_question_list %}
+            <li>{{ question.question_text }}</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No polls are available.</p>
+{% endif %}
+```
+
+### Important DTL characteristics
+
+- DTL is not ordinary Python.
+- Arbitrary Python expressions and imports cannot be freely executed inside templates.
+- Views should prepare the data required by templates.
+- Templates should primarily handle presentation.
+- Template variables are accessed using dot notation.
+- Django automatically resolves suitable no-argument method calls in templates.
+
+### Template variable lookup order
+
+For a lookup such as:
+```django
+{{ question.question_text }}
+```
+
+Django attempts:
+
+1. Dictionary lookup.
+2. Attribute or method lookup.
+3. Numeric list-index lookup.
+
+If a lookup cannot be resolved, Django templates generally render an empty string unless configured otherwise.
+
+### Automatic method calling
+
+Example:
+```django
+{% for choice in question.choice_set.all %}
+    {{ choice.choice_text }}
+{% endfor %}
+```
+
+Django template resolution automatically calls suitable no-argument methods.
+
+Therefore:
+```django
+question.choice_set.all
+```
+
+is resolved similarly to:
+```python
+question.choice_set.all()
+```
+
+Do not use parentheses in ordinary DTL method lookups.
+
+Important:
+- Template method calls are restricted; methods requiring arguments cannot be called by supplying arbitrary arguments in DTL.
+- Methods marked with `do_not_call_in_templates` are not automatically called.
+- Methods marked with `alters_data` are not automatically called, helping prevent unintended data modification.
+
+---
+
+## 7. Passing Data From Views to Templates
+
+Views pass data to templates through a context dictionary.
+
+Example:
+```python
+def index(request):
+    latest_question_list = Question.objects.order_by("-pub_date")[:5]
+
+    context = {
+        "latest_question_list": latest_question_list
+    }
+
+    template = loader.get_template("polls/index.html")
+
+    return HttpResponse(template.render(context, request))
+```
+
+### Context dictionary
+
+- Context is a dictionary mapping template variable names to Python objects.
+- Dictionary keys become available as variables inside the template.
+- Values can be model instances, QuerySets, strings, lists, dictionaries and other supported objects.
+
+Example:
+```python
+context = {
+    "latest_question_list": latest_question_list
+}
+```
+
+Inside the template:
+```django
+{% for question in latest_question_list %}
+    {{ question.question_text }}
+{% endfor %}
+```
+
+### Manual template rendering flow
+
+1. Load the template using `loader.get_template()`.
+2. Create a context dictionary.
+3. Render the template using `template.render(context, request)`.
+4. Wrap the rendered content in `HttpResponse`.
+
+### Django render() shortcut
+
+Instead of manually loading and rendering templates, use `render()`.
+
+```python
+from django.shortcuts import render
+
+def index(request):
+    latest_question_list = Question.objects.order_by("-pub_date")[:5]
+
+    context = {
+        "latest_question_list": latest_question_list
+    }
+
+    return render(request, "polls/index.html", context)
+```
+
+Conceptual signature:
+```python
+render(request, template_name, context=None, ...)
+```
+
+Arguments:
+- `request`: Current HTTP request.
+- `template_name`: Template to render.
+- `context`: Optional dictionary containing template data.
+
+`render()`:
+1. Loads the specified template.
+2. Renders it with the provided context and request.
+3. Returns an `HttpResponse` containing the rendered content.
+
+Important:
+- `render()` returns an `HttpResponse`, not a template object or QuerySet.
+- It is one of the most frequently used Django shortcuts.
+- `HttpResponse` remains useful when returning direct content rather than rendering a template.
+
+---
+
+## 8. HTTP 404 and Exception Handling
+
+A view should handle situations where a requested database record does not exist.
+
+Example:
+```text
+/polls/999/
+```
+
+If Question 999 does not exist, Django should return an HTTP 404 response.
+
+### Using get()
+
+```python
+question = Question.objects.get(pk=question_id)
+```
+
+Possible outcomes:
+
+| Condition | Result |
+|---|---|
+| Exactly one matching record | Returns model instance |
+| No matching record | Raises `Question.DoesNotExist` |
+| Multiple matching records | Raises `Question.MultipleObjectsReturned` |
+
+For a primary key lookup, multiple matching records are normally impossible.
+
+### Handling DoesNotExist
+
+```python
+from django.http import Http404
+
+def detail(request, question_id):
+    try:
+        question = Question.objects.get(pk=question_id)
+
+    except Question.DoesNotExist:
+        raise Http404("Question does not exist")
+
+    return render(request, "polls/detail.html", {"question": question})
+```
+
+Important distinction:
+
+- `DoesNotExist` is a model-specific database retrieval exception.
+- `Http404` is an HTTP-level exception.
+- Django handles `Http404` and generates an HTTP 404 Not Found response.
+
+### Primary Key (pk)
+
+- `pk` stands for Primary Key.
+- It is Django's generic reference to the model's primary key field.
+- It can be used instead of the actual primary key field name.
+
+Example:
+```python
+Question.objects.get(pk=5)
+```
+
+This works even if the primary key field has a different name.
+
+---
+
+## 9. Django Shortcut: get_object_or_404()
+
+Instead of manually handling `DoesNotExist`, Django provides:
+
+```python
+from django.shortcuts import get_object_or_404
+
+question = get_object_or_404(Question, pk=question_id)
+```
+
+Conceptually, it performs:
+
+```python
+try:
+    return Question.objects.get(pk=question_id)
+
+except Question.DoesNotExist:
+    raise Http404
+```
+
+- First argument: Model class or supported queryset.
+- Remaining keyword arguments: Lookup conditions passed to `get()`.
+- Returns the object if found.
+- Raises `Http404` if the object does not exist.
+
+### get_list_or_404()
+
+```python
+questions = get_list_or_404(
+    Question,
+    question_text__icontains="Python"
+)
+```
+
+- Uses `filter()` instead of `get()`.
+- Returns a list of matching objects.
+- Raises `Http404` if no objects match.
+
+### Difference
+
+| Function | Behavior |
+|---|---|
+| `get()` | Returns one object or raises model exceptions |
+| `filter()` | Returns a QuerySet, including an empty QuerySet |
+| `get_object_or_404()` | Returns one object or raises Http404 |
+| `get_list_or_404()` | Returns a list or raises Http404 if empty |
+
+### Loose coupling between model and view layers
+
+Django avoids coupling database models directly to HTTP behavior.
+
+Correct responsibility separation:
+
+```text
+Model layer:
+    Question.DoesNotExist
+
+View layer:
+    Converts missing-object condition into Http404
+```
+
+Why?
+- Models should not depend on HTTP concepts.
+- Models can be used outside HTTP views.
+- Views decide how missing records should be represented to clients.
+- This keeps application layers loosely coupled.
+
+Django's `django.shortcuts` module provides controlled convenience functions for this purpose.
+
+---
+
+## 10. ForeignKey Reverse Relationships
+
+Consider the models from Part 2:
+
+```python
+class Question(models.Model):
+    question_text = models.CharField(max_length=200)
+    pub_date = models.DateTimeField("date published")
+
+
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE
+    )
+
+    choice_text = models.CharField(max_length=200)
+    votes = models.IntegerField(default=0)
+```
+
+Relationship:
+- One Question can have multiple Choices.
+- Each Choice belongs to one Question.
+- This is a one-to-many relationship.
+
+### Forward relationship
+
+From Choice to Question:
+
+```python
+choice.question
+```
+
+The ForeignKey field is defined on Choice, so it provides access to the related Question.
+
+### Reverse relationship
+
+From Question to its Choices:
+
+```python
+question.choice_set.all()
+```
+
+- Django automatically creates a reverse relationship manager.
+- By default, its name is `<model_name>_set`.
+- `choice_set` allows access to all Choice objects related to a Question.
+- `.all()` returns a QuerySet of related Choice objects.
+
+### Custom reverse relationship name
+
+A custom name can be defined using `related_name`:
+
+```python
+question = models.ForeignKey(
+    Question,
+    on_delete=models.CASCADE,
+    related_name="choices"
+)
+```
+
+Now the reverse relationship becomes:
+
+```python
+question.choices.all()
+```
+
+Important:
+- Forward relationship: `choice.question`.
+- Reverse relationship: `question.choice_set.all()`.
+- A custom `related_name` replaces the default reverse accessor.
+
+### Using reverse relationships in templates
+
+```django
+<h1>{{ question.question_text }}</h1>
+
+<ul>
+    {% for choice in question.choice_set.all %}
+        <li>{{ choice.choice_text }}</li>
+    {% endfor %}
+</ul>
+```
+
+Django resolves the reverse manager and automatically calls the suitable `.all()` method.
+
+---
+
+## 11. Removing Hardcoded URLs
+
+Avoid hardcoding URL paths inside templates.
+
+Bad approach:
+```html
+<a href="/polls/{{ question.id }}/">
+    {{ question.question_text }}
+</a>
+```
+
+Problem:
+- URL paths become tightly coupled to templates.
+- Changing a URL requires updating every template containing that path.
+- Large projects become difficult to maintain.
+
+### Use named URLs
+
+Define a URL name in `polls/urls.py`:
+
+```python
+path(
+    "<int:question_id>/",
+    views.detail,
+    name="detail"
+)
+```
+
+Use the URL name in the template:
+
+```django
+<a href="{% url 'detail' question.id %}">
+    {{ question.question_text }}
+</a>
+```
+
+Django resolves the named URL pattern and generates the correct URL.
+
+If the URL changes from:
+
+```text
+/polls/5/
+```
+
+to:
+
+```text
+/polls/specifics/5/
+```
+
+only the URL configuration needs to change. The template can remain unchanged.
+
+Important:
+- `name` identifies a URL pattern.
+- `{% url %}` reverses the named URL into an actual URL.
+- Prefer named URL references over hardcoded URL paths.
+
+---
+
+## 12. URL Namespacing
+
+In projects with multiple applications, different apps can contain URL patterns with identical names.
+
+Example:
+- polls: `detail`
+- blog: `detail`
+- news: `detail`
+
+Without namespaces, URL references can become ambiguous.
+
+### Defining an application namespace
+
+Inside `polls/urls.py`:
+
+```python
+from django.urls import path
+from . import views
+
+app_name = "polls"
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("<int:question_id>/", views.detail, name="detail"),
+]
+```
+
+### Using the namespace
+
+```django
+{% url 'polls:detail' question.id %}
+```
+
+Syntax:
+
+```text
+namespace:url_name
+```
+
+Examples:
+
+```django
+{% url 'polls:detail' question.id %}
+{% url 'blog:detail' article.id %}
+```
+
+Important distinctions:
+- `name="detail"` identifies an individual URL pattern.
+- `app_name="polls"` defines the application namespace.
+- `'polls:detail'` references the URL using its namespace and name.
+
+Application namespacing prevents collisions and makes URL references maintainable in multi-app projects.
+
+---
+
+## 13. Complete Part 3 Implementation
+
+### polls/urls.py
+
+```python
+from django.urls import path
+from . import views
+
+app_name = "polls"
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("<int:question_id>/", views.detail, name="detail"),
+    path("<int:question_id>/results/", views.results, name="results"),
+    path("<int:question_id>/vote/", views.vote, name="vote"),
+]
+```
+
+### polls/views.py
+
+```python
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+
+from .models import Question
+
+
+def index(request):
+    latest_question_list = Question.objects.order_by("-pub_date")[:5]
+
+    context = {
+        "latest_question_list": latest_question_list
+    }
+
+    return render(request, "polls/index.html", context)
+
+
+def detail(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+
+    return render(
+        request,
+        "polls/detail.html",
+        {"question": question}
+    )
+
+
+def results(request, question_id):
+    return HttpResponse(
+        "You're looking at the results of question %s." % question_id
+    )
+
+
+def vote(request, question_id):
+    return HttpResponse(
+        "You're voting on question %s." % question_id
+    )
+```
+
+### polls/templates/polls/index.html
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Polls</title>
+</head>
+<body>
+
+    <h1>Latest Poll Questions</h1>
+
+    {% if latest_question_list %}
+        <ul>
+            {% for question in latest_question_list %}
+                <li>
+                    <a href="{% url 'polls:detail' question.id %}">
+                        {{ question.question_text }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No polls are available.</p>
+    {% endif %}
+
+</body>
+</html>
+```
+
+### polls/templates/polls/detail.html
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question Details</title>
+</head>
+<body>
+
+    <h1>{{ question.question_text }}</h1>
+
+    <ul>
+        {% for choice in question.choice_set.all %}
+            <li>{{ choice.choice_text }}</li>
+        {% empty %}
+            <li>No choices available.</li>
+        {% endfor %}
+    </ul>
+
+</body>
+</html>
+```
+
+### mysite/urls.py
+
+```python
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("polls/", include("polls.urls")),
+]
+```
+
+Note: `results()` and `vote()` are placeholder views. Actual form processing and voting logic are implemented in Part 4.
+
+---
+
+## 14. Important Technical Distinctions
+
+### get() vs filter()
+
+```python
+Question.objects.get(pk=1)
+```
+- Returns one model instance.
+- Raises `DoesNotExist` if no record exists.
+- Raises `MultipleObjectsReturned` if multiple records match.
+
+```python
+Question.objects.filter(pub_date__year=2026)
+```
+- Returns a QuerySet.
+- Can contain zero, one or multiple records.
+- Does not raise `DoesNotExist` when no records match.
+
+### HttpResponse vs render()
+
+```python
+HttpResponse("Hello")
+```
+- Returns an HTTP response containing supplied content.
+
+```python
+render(request, "polls/index.html", context)
+```
+- Renders a template with context.
+- Returns an HttpResponse.
+
+### DoesNotExist vs Http404
+
+- `DoesNotExist`: Model-level exception raised when a database lookup finds no matching record.
+- `Http404`: HTTP-level exception used to indicate a missing resource.
+- `get_object_or_404()` bridges the two layers.
+
+### Forward vs reverse relationship
+
+```python
+choice.question
+```
+Retrieves the associated Question.
+
+```python
+question.choice_set.all()
+```
+Retrieves all related Choice objects.
+
+### URL name vs namespace
+
+- URL name: `detail`
+- Application namespace: `polls`
+- Fully qualified URL reference: `polls:detail`
+
+### QuerySet vs model instance
+
+- A model instance represents one database record.
+- A QuerySet represents a collection of database query results.
+- `get()` returns an instance.
+- `filter()` returns a QuerySet.
+
+---
+
+## 15. Important Django Development Practices
+
+1. Keep views focused on request handling and application logic.
+2. Keep presentation and HTML inside templates.
+3. Use Django ORM instead of manually writing SQL for ordinary database operations.
+4. Use `render()` for template-based responses.
+5. Use `get_object_or_404()` when a requested object must exist.
+6. Use named URL patterns instead of hardcoded paths.
+7. Use application namespaces in multi-app projects.
+8. Namespace templates using application-specific directories.
+9. Keep models independent of HTTP-specific exceptions and responses.
+10. Use meaningful URL names and view names.
+11. Understand the difference between model instances and QuerySets.
+12. Understand lazy QuerySet evaluation to avoid unnecessary database queries.
+13. Avoid putting complex business logic and database operations directly into templates.
+14. Keep the responsibilities of URLconf, views, models and templates separate.
+
+---
+
+## 16. Practical Verification
+
+Run:
+
+```bash
+python manage.py check
+python manage.py runserver
+```
+
+Test:
+
+| URL | Expected result |
+|---|---|
+| `/polls/` | Displays latest five questions |
+| `/polls/1/` | Displays question 1 and its choices |
+| `/polls/999/` | Returns 404 if question does not exist |
+| `/polls/1/results/` | Displays placeholder results |
+| `/polls/1/vote/` | Displays placeholder voting response |
+
+---
+
+## 17. Knowledge Required Before Moving to Part 4
+
+You should be able to independently explain and implement:
+
+- How Django processes an HTTP request.
+- How URLconf connects URLs to views.
+- How URL converters capture and pass parameters.
+- How project URLconf delegates to application URLconf.
+- How views retrieve database records using the ORM.
+- How QuerySet slicing and ordering work.
+- How Django discovers application templates.
+- Why template namespacing is important.
+- How DTL variables, loops and conditions work.
+- How context dictionaries transfer data to templates.
+- How `render()` works and what it returns.
+- How `get_object_or_404()` handles missing records.
+- Difference between `DoesNotExist` and `Http404`.
+- Difference between forward and reverse ForeignKey relationships.
+- How Django resolves template variable dot lookups.
+- How named URLs remove hardcoded paths.
+- How application URL namespaces prevent naming conflicts.
+
+## 18. Application to News Monitoring System
+
+Part 3 concepts will be used throughout the News Monitoring System:
+
+| Django concept | News Monitoring System application |
+|---|---|
+| Index view | Display latest news articles |
+| Detail view | Display an individual news article |
+| ORM queries | Retrieve news from PostgreSQL |
+| URL converters | Capture article IDs and category slugs |
+| Templates | Display news and article information |
+| Context | Pass articles and categories to templates |
+| `get_object_or_404()` | Handle invalid article IDs |
+| Reverse relationships | Access related companies, categories and articles |
+| Named URLs | Generate article and category links |
+| Namespaces | Separate URLs belonging to different applications |
+
+The same request-response architecture will be used for signup, login, news feeds, article details and other features.
+
+---
+
+END OF DJANGO TUTORIAL PART 3
