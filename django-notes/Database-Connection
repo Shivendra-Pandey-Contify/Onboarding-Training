@@ -1,0 +1,147 @@
+PostgreSQL 18 + Django copy-paste cheat sheet
+Copy one block at a time, top to bottom. Replace your_password, my_project_db and my_project with your own values. shivendrapandey is your Mac login; shivendra is your database user.
+One-time setup (do this once per Mac)
+Step 1: Let the terminal accept # comments. Without this, pasted comment lines cause errors in zsh.
+echo 'setopt interactivecomments' >> ~/.zshrc
+source ~/.zshrc
+Step 2: Install and start PostgreSQL.
+# Install PostgreSQL 18 (skip if already installed)
+brew install postgresql@18
+
+# Make the psql command available
+echo "export PATH=\"$(brew --prefix postgresql@18)/bin:\$PATH\"" >> ~/.zshrc
+source ~/.zshrc
+
+# Start PostgreSQL (also starts at login)
+brew services start postgresql@18
+
+# Check version and status
+psql --version
+brew services list
+Step 3: Open PostgreSQL as superuser.
+# Log in with your Mac account
+psql -U shivendrapandey -d postgres
+Step 4: Create your database user.
+-- Create the user with permission to create databases
+CREATE USER shivendra WITH PASSWORD 'your_password' CREATEDB;
+-- Exit
+\q
+New project workflow (every project)
+Step 1: Create the database. Open PostgreSQL:
+# Log in as superuser
+psql -U shivendrapandey -d postgres
+-- Create one database per project
+CREATE DATABASE my_project_db OWNER shivendra;
+-- Exit
+\q
+Step 2: Create the project folder and virtual environment. Skip startproject if the Django project already exists.
+# Make the folder and enter it
+mkdir my_project
+cd my_project
+
+# Create and activate the virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install Django and the PostgreSQL adapter
+pip install django "psycopg[binary]"
+
+# Save installed packages
+pip freeze > requirements.txt
+
+# Create the Django project in this folder
+django-admin startproject config .
+Step 3: Edit config/settings.py. Replace the existing DATABASES block.
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "my_project_db",    # database name
+        "USER": "shivendra",        # database user
+        "PASSWORD": "your_password",
+        "HOST": "127.0.0.1",        # this Mac
+        "PORT": "5432",             # default port
+    }
+}
+Step 4: Check and migrate.
+# Check the project for problems
+python manage.py check
+
+# Create the tables (this also tests the database connection)
+python manage.py migrate
+Step 5: Create an admin login. Run this alone, because it asks questions.
+# Create the Django admin user
+python manage.py createsuperuser
+Step 6: Run the server. Open http://127.0.0.1:8000/admin in your browser. Press Ctrl+C to stop.
+# Start the development server
+python manage.py runserver
+Before pushing to GitHub, move the password out of settings.py into a .env file and add .env to .gitignore.
+Daily use
+# Go to the project and activate the environment
+cd my_project
+source .venv/bin/activate
+
+# Start PostgreSQL if it is not running
+brew services start postgresql@18
+# Open your database directly (asks for the password)
+psql -U shivendra -h 127.0.0.1 -p 5432 -d my_project_db
+# Or open the database set in Django settings
+python manage.py dbshell
+# Open the Django Python shell
+python manage.py shell
+# See which migrations are applied
+python manage.py showmigrations
+
+# After changing models: create and apply migrations
+python manage.py makemigrations
+python manage.py migrate
+Inside psql:
+-- List databases
+\l
+-- List users and roles
+\du
+-- List schemas
+\dn
+-- List tables
+\dt
+-- Show current connection
+\conninfo
+-- Switch to another database
+\c my_project_db
+-- Describe a table (change table_name)
+\d table_name
+-- View rows (change table_name)
+SELECT * FROM table_name LIMIT 20;
+
+-- Current user and database
+SELECT current_user, current_database();
+
+-- Database size
+SELECT pg_size_pretty(pg_database_size(current_database()));
+
+-- Owner of each database
+SELECT datname, pg_get_userbyid(datdba) AS owner FROM pg_database;
+-- Exit
+\q
+Reset a database
+Warning: this permanently deletes all data in the database. Stop runserver and close other connections first.
+# Log in as superuser
+psql -U shivendrapandey -d postgres
+-- Delete and recreate the database
+DROP DATABASE IF EXISTS my_project_db;
+CREATE DATABASE my_project_db OWNER shivendra;
+-- Exit
+\q
+# Rebuild tables and the admin user
+python manage.py migrate
+python manage.py createsuperuser
+You don’t need to delete the shivendra user to reset a database.
+Quick fixes
+role "shivendra" already exists: skip user creation. To change the password, run this as superuser:
+-- Set a new password
+ALTER USER shivendra WITH PASSWORD 'your_password';
+User exists but cannot create databases:
+-- Allow database creation
+ALTER USER shivendra CREATEDB;
+connection refused: PostgreSQL is probably not running.
+# Restart PostgreSQL
+brew services restart postgresql@18
