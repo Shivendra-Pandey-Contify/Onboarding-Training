@@ -1,0 +1,402 @@
+# Django ORM — Revision Notes (Part 1)
+
+## 1. What is Django ORM?
+
+ORM stands for **Object Relational Mapper**.
+
+It allows us to interact with database tables using Python classes and objects instead of writing SQL queries manually.
+
+Example:
+
+```python
+Company.objects.all()
+```
+
+Django translates this into SQL and communicates with PostgreSQL.
+
+**Concept mapping:**
+
+| Django | Database |
+|---|---|
+| Model | Table |
+| Model instance | Row |
+| Model field | Column |
+| QuerySet | Collection of query results |
+| Manager (`objects`) | Interface for database queries |
+
+---
+
+## 2. Importing Models
+
+```python
+from companies.models import Company
+from subscribers.models import Subscriber
+from sources.models import Source
+from stories.models import Story
+```
+
+---
+
+## 3. `objects.all()` — Retrieve All Records
+
+Returns all records of a model as a QuerySet.
+
+```python
+Company.objects.all()
+```
+
+Output:
+
+```python
+<QuerySet [<Company: Contify>]>
+```
+
+**SQL equivalent:**
+
+```sql
+SELECT * FROM companies_company;
+```
+
+---
+
+## 4. `objects.get()` — Retrieve a Single Record
+
+Used when exactly one matching record is expected.
+
+```python
+company = Company.objects.get(name="Contify")
+```
+
+Output:
+
+```python
+<Company: Contify>
+```
+
+The returned value is a model instance.
+
+```python
+type(company)
+# <class 'companies.models.Company'>
+```
+
+### Important exceptions
+
+- No matching record → `DoesNotExist`
+- Multiple matching records → `MultipleObjectsReturned`
+
+Use `get()` when you expect exactly one record.
+
+---
+
+## 5. Understanding a Model Instance
+
+```python
+company.id
+# 1
+
+company.name
+# 'Contify'
+
+company.pk
+# 1
+
+company.__dict__
+```
+
+| Attribute | Purpose |
+|---|---|
+| `id` | Primary key (if the model uses the default primary key) |
+| `pk` | Generic alias for the primary key |
+| `name` | Value of the name field |
+| `__dict__` | Instance attribute storage, including Django's internal state |
+
+**Why use `pk` instead of `id`?**
+
+Django supports custom primary-key fields. The primary key may not be named `id`. `pk` works regardless of the actual field name.
+
+---
+
+## 6. `objects.filter()` — Filter Records
+
+Returns a QuerySet containing all matching records.
+
+```python
+Company.objects.filter(name="Contify")
+
+Subscriber.objects.filter(email="user@example.com")
+
+Source.objects.filter(company__name="Contify")
+
+Story.objects.filter(company__name="Contify")
+```
+
+### `get()` vs `filter()`
+
+| Feature | `get()` | `filter()` |
+|---|---|---|
+| Return type | Model instance | QuerySet |
+| No match | `DoesNotExist` | Empty QuerySet |
+| Multiple matches | `MultipleObjectsReturned` | Returns all matches |
+| Purpose | Retrieve exactly one | Retrieve zero or more |
+
+---
+
+## 7. Double Underscore (`__`) — Relationship Traversal
+
+Django uses double underscores to traverse model relationships and perform lookups.
+
+Example:
+
+```python
+Source.objects.filter(company__name="Contify")
+```
+
+Here:
+
+- `company` is a ForeignKey field on Source.
+- `name` is a field on Company.
+- Django traverses the relationship and generates the necessary SQL JOIN.
+
+Conceptually:
+
+```sql
+SELECT sources_source.*
+FROM sources_source
+JOIN companies_company
+ON sources_source.company_id = companies_company.id
+WHERE companies_company.name = 'Contify';
+```
+
+---
+
+## 8. Reverse Relationships — `related_name`
+
+A ForeignKey allows navigation in both directions.
+
+Example model relationships:
+
+```python
+# Source model
+company = models.ForeignKey(
+    Company,
+    on_delete=models.CASCADE,
+    related_name="sources"
+)
+
+# Story model
+source = models.ForeignKey(
+    Source,
+    on_delete=models.CASCADE,
+    related_name="stories"
+)
+
+# Story model
+company = models.ForeignKey(
+    Company,
+    on_delete=models.CASCADE,
+    related_name="stories"
+)
+```
+
+### Forward relationship
+
+```python
+source.company
+story.source
+story.company
+```
+
+### Reverse relationship
+
+```python
+company = Company.objects.get(name="Contify")
+
+company.sources.all()
+company.stories.all()
+
+source = Source.objects.get(name="Contify Blog")
+
+source.stories.all()
+```
+
+**Relationship diagram:**
+
+```text
+Company
+  |
+  | related_name="sources"
+  v
+Sources
+  |
+  | related_name="stories"
+  v
+Stories
+```
+
+A Company can also access its Stories directly through `company.stories.all()`.
+
+**Key point:** `related_name` defines the reverse accessor used to retrieve related objects.
+
+---
+
+## 9. `order_by()` — Sorting Records
+
+Ascending order:
+
+```python
+Company.objects.all().order_by("name")
+```
+
+Descending order:
+
+```python
+Company.objects.all().order_by("-name")
+```
+
+Sort Stories by newest publication date:
+
+```python
+Story.objects.all().order_by("-published_date")
+```
+
+**SQL equivalent:**
+
+```sql
+SELECT *
+FROM stories_story
+ORDER BY published_date DESC;
+```
+
+Remember:
+
+- No `-` → Ascending.
+- With `-` → Descending.
+
+---
+
+## 10. QuerySet Chaining
+
+Multiple QuerySet operations can be chained.
+
+```python
+Story.objects.filter(
+    company__name="Contify"
+).order_by("-published_date")
+```
+
+This filters Stories belonging to Contify and sorts them by publication date, newest first.
+
+Another example:
+
+```python
+Source.objects.filter(
+    company__name="Contify"
+).order_by("name")
+```
+
+### Chaining through variables
+
+```python
+qs = Story.objects.all()
+
+filtered = qs.filter(company__name="Contify")
+
+sorted_qs = filtered.order_by("-published_date")
+```
+
+QuerySet methods generally return new QuerySets; they don't modify the original QuerySet.
+
+---
+
+## 11. Lazy Evaluation of QuerySets
+
+**Important Django ORM internal concept.**
+
+Creating a QuerySet does not normally execute the SQL query immediately.
+
+```python
+qs = Company.objects.filter(name="Contify")
+```
+
+At this stage, Django has constructed the query but has not necessarily sent it to PostgreSQL.
+
+The query executes when the QuerySet is evaluated.
+
+### Common evaluation operations
+
+| Operation | Behavior |
+|---|---|
+| `list(qs)` | Evaluates and retrieves results |
+| `len(qs)` | Evaluates the QuerySet and counts loaded results |
+| `bool(qs)` | Evaluates whether results exist |
+| `for obj in qs` | Iterates over results |
+| `qs.exists()` | Checks whether matching records exist |
+| `qs.count()` | Gets the matching record count |
+| `qs.first()` | Retrieves the first matching record |
+
+### Example
+
+```python
+qs = Story.objects.filter(company__name="Contify")
+
+list(qs)
+```
+
+This evaluates the QuerySet.
+
+### Why is lazy evaluation useful?
+
+Django can combine chained operations before executing the query.
+
+```python
+qs = Story.objects.filter(company__name="Contify")
+
+qs = qs.order_by("-published_date")
+
+qs = qs.filter(title__icontains="BBC")
+
+list(qs)
+```
+
+These operations can be combined into one SQL query.
+
+**Important:** QuerySets are lazy, but not every operation returns a QuerySet. For example, `count()`, `exists()`, and `first()` execute database queries and return other types of results.
+
+---
+
+## 12. Practical ORM Cheat Sheet
+
+| Requirement | Django ORM |
+|---|---|
+| Get all companies | `Company.objects.all()` |
+| Get one company | `Company.objects.get(name="Contify")` |
+| Filter companies | `Company.objects.filter(name="Contify")` |
+| Access company name | `company.name` |
+| Access primary key | `company.pk` |
+| Find sources by company | `Source.objects.filter(company__name="Contify")` |
+| Find stories by company | `Story.objects.filter(company__name="Contify")` |
+| Get company's sources | `company.sources.all()` |
+| Get company's stories | `company.stories.all()` |
+| Get source's stories | `source.stories.all()` |
+| Sort newest first | `Story.objects.order_by("-published_date")` |
+| Count stories | `Story.objects.count()` |
+| Check if stories exist | `Story.objects.exists()` |
+| Get first story | `Story.objects.first()` |
+
+---
+
+## 13. Key Takeaways
+
+1. Django ORM converts Python operations into SQL queries.
+2. `objects` is the default model manager.
+3. `all()` and `filter()` return QuerySets.
+4. `get()` returns a single model instance.
+5. `pk` is the generic primary-key accessor.
+6. `__` traverses relationships and performs field lookups.
+7. `related_name` defines reverse relationship access.
+8. `order_by()` sorts records; prefix `-` means descending.
+9. QuerySet chaining combines filters and ordering.
+10. QuerySets are lazy until evaluated, with some exceptions and caching behavior.
+
+**Practical relevance:** These concepts will be used when building Source and Story listings, company-based filtering, search, and displaying related records in the News Monitoring System.
